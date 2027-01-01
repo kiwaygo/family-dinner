@@ -40,7 +40,18 @@ main{display:grid;gap:16px;padding:0 16px 32px;max-width:1240px;margin:auto}
 .seat.now .face{box-shadow:0 0 0 1.3cqw var(--gold)}
 .seat.out{opacity:.45}
 .seat span{display:block;width:max-content;max-width:150%;margin:-1.6cqw 0 0 50%;translate:-50%;position:relative;background:#fff;border-radius:8px;padding:0 7px;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mid{position:absolute;inset:40%;display:grid;place-content:center;text-align:center;font-weight:800;font-size:max(13px,3cqw);line-height:1.15}
+button.dish,button.dish:active{min-height:0;padding:0;background:none;box-shadow:none;border-radius:50%;transform:rotate(var(--a)) translateY(-137%) rotate(calc(-1*var(--a) - var(--r,0deg)))}
+button.seat,button.seat:active{min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;transform:none}
+.dish>svg{border-radius:50%;transition:opacity .2s}
+.aimd .dish:not(.go):not(.on)>*{opacity:.35}
+.dish.go>svg{box-shadow:0 0 0 1.1cqw var(--gold);animation:tap 1.1s ease-in-out infinite}
+.dish.on>svg{box-shadow:0 0 0 1.5cqw var(--red);animation:none}
+.aimm .seat:not(.go){opacity:.4}
+.aimm .seat .face{box-shadow:0 0 0 .8cqw #fff}
+.aimm .seat.go .face{box-shadow:0 0 0 1.6cqw var(--gold);animation:tap 1.1s ease-in-out infinite}
+.seat.go span{background:var(--gold)}
+@keyframes tap{50%{scale:1.08}}
+#mid{pointer-events:none;position:absolute;inset:40%;display:grid;place-content:center;text-align:center;font-weight:800;font-size:max(13px,3cqw);line-height:1.15}
 #bowls{position:absolute;inset:0;pointer-events:none}
 .bowl{position:absolute;width:13.5%;translate:-50% -50%}
 .bowl svg{display:block;width:100%}
@@ -57,7 +68,7 @@ main{display:grid;gap:16px;padding:0 16px 32px;max-width:1240px;margin:auto}
 .s0{left:0;bottom:0;transform-origin:100% 75%}.s0::after{left:calc(100% - 3px);bottom:16px;border-left-color:#fff}
 .s1{left:0;bottom:62%;transform-origin:25% 100%}.s1::after{top:calc(100% - 3px);left:20px;border-top-color:#fff}
 .s2{left:61%;top:0;transform-origin:0 25%}.s2::after{right:calc(100% - 3px);top:16px;border-right-color:#fff}
-.s3{right:0;top:65%;transform-origin:75% 0}.s3::after{bottom:calc(100% - 3px);right:20px;border-bottom-color:#fff}
+.s3{right:0;top:74%;transform-origin:75% 0}.s3::after{bottom:calc(100% - 3px);right:20px;border-bottom-color:#fff}
 .fly{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%;z-index:2;pointer-events:none}
 .fly svg{display:block;width:100%}
 #coach{background:var(--gold);display:grid;gap:10px}
@@ -74,9 +85,9 @@ section h2{font-size:22px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row button{display:inline-flex;align-items:center;gap:8px}
 .row svg{width:36px;height:36px;flex:none}
-.reach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.reach button{display:grid;justify-items:center;gap:2px;text-align:center;font-size:14px;line-height:1.2;padding:8px 4px}
-.reach svg{width:58px}
+.reach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.reach button{display:block;text-align:center;font-size:14px;line-height:1.2;padding:6px 4px}
+.reach small{display:block;font-size:13px;font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .card{background:#fff;border-radius:12px;padding:10px;font-size:13px;line-height:1.3;box-shadow:inset 0 0 0 2px #e3c9ab;display:flex;flex-direction:column;gap:6px;align-items:start;justify-content:start}
 .card strong{font:400 16px/1.1 'Lilita One',system-ui;color:var(--red)}
@@ -109,10 +120,14 @@ dialog::backdrop{background:#3b0508cc}
 dialog ul,dialog ol{padding-inline-start:20px;margin:8px 0 16px}dialog li{margin:4px 0}
 dialog h3{font-size:19px;margin-top:12px}
 dialog .bar{display:none}
-@media(max-width:600px){header h1{flex-basis:100%}}
+@media(max-width:600px){header h1{flex-basis:100%}
+.game header{padding:8px 12px;gap:8px;flex-wrap:nowrap}.game header h1{flex:1 1 0;font-size:20px;line-height:1}.game header button{flex:none;padding:6px 11px;font-size:14px}
+.game.solo header h1{position:absolute;width:1px;height:1px;overflow:hidden}
+.game main{gap:12px;padding-inline:12px}.game #right,.game #left{gap:12px}.game section:not(#people){padding:12px 14px}.game section h2{font-size:19px}.game #coach p{font-size:16px;line-height:1.35}.game #askBody{gap:8px!important}
+.game .card{min-height:56px;padding:8px}.game .card span{display:none}.game .card strong{font-size:15px}.game #hand h2{font-size:15px}.game .cards{margin-top:6px!important}}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#left{position:sticky;top:12px}#table{width:min(100%,82dvh,560px)}}
 #left,#right{display:grid;gap:16px}
-@media(prefers-reduced-motion:reduce){#turn,.dish,.say{transition:none}.seat.chomp .face{animation:none}}
+@media(prefers-reduced-motion:reduce){#turn,.dish,.say{transition:none}.seat.chomp .face,.dish.go>svg,.aimm .seat.go .face{animation:none}}
 </style>
 </head>
 <body>
@@ -131,11 +146,11 @@ dialog .bar{display:none}
   </div>
 </main>
 <dialog id="rules"></dialog>
-<script src="mqtt.min.js?v=2"></script>
-<script src="net.js?v=2"></script>
-<script src="game.js?v=2"></script>
-<script src="art.js?v=2"></script>
-<script src="tutorial.js?v=2"></script>
+<script src="mqtt.min.js?v=3"></script>
+<script src="net.js?v=3"></script>
+<script src="game.js?v=3"></script>
+<script src="art.js?v=3"></script>
+<script src="tutorial.js?v=3"></script>
 <script>
 {
 const $ = id => document.getElementById(id), F = window.FDW, { DISH, CHAR, CARD } = F;
@@ -260,6 +275,8 @@ function run() {
 }
 
 /* ---------- what the player sees ---------- */
+let aim = { dish: {}, man: {} }, peek = '', peekT = 0;   // what can be tapped on the table right now
+function hint(t) { peek = t; clearTimeout(peekT); peekT = setTimeout(() => { peek = ''; render(); }, 2600); render(); }
 let ui = {}, uiTok = -1, copied = false;
 const me = () => S().seats.findIndex(x => x && x.pid === pid);
 const word = { Veggie: 'veggie', Protein: 'protein', Carb: 'carb', Sweet: 'sweet' };
@@ -331,28 +348,32 @@ function drawCoach() {
   $('ask').hidden = !!b && !b.me; if (!b) return;
   if (b.end) {
     const r = F.score(solo.G, 0);
-    el.innerHTML = `<h2>You left first, and you are full</h2><p>At the end, points are counted like this: ${r.parts.map(p => `${p[0].toLowerCase()} ${p[1] > 0 ? '+' : '−'}${Math.abs(p[1])}`).join(', ')}. You would score ${r.total}.</p><p>Being hungry or stuffed loses a point for every step outside the green. Dinner ends when one person is left, or when only two dishes still have food after a round.</p><p>Each character has their own range, tastes, power and goal. Tap Details on a player to see them.</p><div class="row">${btn({ u: 'practise' }, 'Practise a full dinner')}${btn({ u: 'quit' }, LINK.hasTable() ? 'Back to the live table' : 'Done', 'quiet')}</div>`;
+    el.innerHTML = `<h2>You left first, and you are full</h2><p>At the end, points are counted like this: ${r.parts.map(p => `${p[0].toLowerCase()} ${p[1] > 0 ? '+' : '−'}${Math.abs(p[1])}`).join(', ')}. You would score ${r.total}.</p><p>Being hungry or stuffed loses a point for every step outside the green. Dinner ends when one person is left, or when only two dishes still have food after a round.</p><p>Each character has their own range, tastes, power and goal. Tap a player at the table to see them.</p><div class="row">${btn({ u: 'practise' }, 'Practise a full dinner')}${btn({ u: 'quit' }, LINK.hasTable() ? 'Back to the live table' : 'Done', 'quiet')}</div>`;
     return;
   }
   const n = LESSON.steps.slice(0, solo.tut + 1).filter(x => x.next || x.me).length;
-  el.innerHTML = `<small><strong>Tutorial, step ${Math.max(1, n)} of ${LESSON.count}</strong></small><p>${esc(b.say)}</p><div><div class="bar" style="background:#fff"><i style="left:37.5%;width:20.6%"></i><u style="width:${F.full(solo.G.p[0].belly) / 16 * 100}%"></u></div><small><strong>You ate ${F.full(solo.G.p[0].belly)}. Full at 6–9</strong></small></div><div class="row">${b.next ? btn({ u: 'next' }, 'Next') : ''}${btn({ u: 'quit' }, 'Leave the tutorial', 'quiet')}</div>`;
+  el.innerHTML = `<small><strong>Tutorial, step ${Math.max(1, n)} of ${LESSON.count}</strong></small><p>${esc(b.say)}</p>${b.bar ? `<div><div class="bar" style="background:#fff"><i style="left:37.5%;width:20.6%"></i><u style="width:${F.full(solo.G.p[0].belly) / 16 * 100}%"></u></div><small><strong>You ate ${F.full(solo.G.p[0].belly)}. Full at 6–9</strong></small></div>` : ''}${b.next ? `<div class="row">${btn({ u: 'next' }, 'Next')}</div>` : ''}`;
 }
 
 function drawTable() {
   const s = S(), G = s.G, m = Math.max(0, me()), ring = G ? G.ring : [0, 1, 2, 3, 4, 5, 6, 7];
   const off = (G ? G.off : 0) + (G ? (ui.s || ui.o || 0) : 0);
   const T = $('turn');
-  if (!T.children.length || T.dataset.ring !== ring.join()) { T.dataset.ring = ring.join(); T.innerHTML = ring.map((d, k) => `<div class="dish" style="--a:${k * 45}deg"></div>`).join(''); T.dataset.left = ''; }
+  if (!T.children.length || T.dataset.ring !== ring.join()) { T.dataset.ring = ring.join(); T.innerHTML = ring.map((d, k) => `<button class="dish" style="--a:${k * 45}deg"></button>`).join(''); T.dataset.left = ''; }
   const left = G ? G.left : Array(8).fill(3);
   if (T.dataset.left !== left.join()) { T.dataset.left = left.join(); [...T.children].forEach((e, k) => e.innerHTML = ART.dish(ring[k], left[k]) + `<b>${left[k]}</b>`); }
+  const hasD = Object.keys(aim.dish).length, hasM = Object.keys(aim.man).length;
+  $('table').classList.toggle('aimd', !!hasD && !hasM); $('table').classList.toggle('aimm', !!hasM);
+  [...T.children].forEach((e, k) => { const a = aim.dish[k]; e.className = 'dish' + (a ? (aim.on === k ? ' on' : ' go') : ''); e.dataset.a = JSON.stringify(a || { u: 'peek', d: ring[k] }); e.ariaLabel = `${DISH[ring[k]].n}, ${left[k]} left`; });
   T.style.setProperty('--r', 180 - 45 * (off + 2 * m) + 'deg');
   const who = G ? F.actor(G) : -1;
   $('seats').innerHTML = [0, 1, 2, 3].map(r => {
     const i = (m + r) % 4, [x, y] = SEAT[r], p = s.seats[i];
-    return `<div class="seat ${i === who ? 'now' : ''} ${G ? (G.p[i].gone ? 'out' : '') : p ? '' : 'out'}" style="left:${x}%;top:${y}%">${ART.face(s.chars[i])}${G && !G.p[i].gone ? (G.p[i].skip ? '<i class="blush"></i>' : '') + (G.p[i].phone ? MARK.phone : '') + (G.bill === i ? MARK.bill : '') : ''}<span>${i === me() ? 'You' : esc(p ? (p.bot && !p.pid ? s.chars[i] : p.name) : 'Empty')}</span></div>`;
+    const act = aim.man[i] || (hasM ? { u: 'no', i } : G ? { u: 'info', i } : (isHost() || (room && hostHere())) && i !== me() && (!p || p.bot || !online(p)) ? { u: 'sit', seat: i } : { u: 'no', i });
+    return `<button class="seat ${aim.man[i] ? 'go' : ''} ${i === who ? 'now' : ''} ${G ? (G.p[i].gone ? 'out' : '') : p ? '' : 'out'}" data-a="${esc(JSON.stringify(act))}" style="left:${x}%;top:${y}%">${ART.face(s.chars[i])}${G && !G.p[i].gone ? (G.p[i].skip ? '<i class="blush"></i>' : '') + (G.p[i].phone ? MARK.phone : '') + (G.bill === i ? MARK.bill : '') : ''}<span>${i === me() ? 'You' : esc(p ? (p.bot && !p.pid ? s.chars[i] : p.name) : 'Empty')}</span></button>`;
   }).join('');
   $('bowls').innerHTML = G ? [0, 1, 2, 3].filter(r => !G.p[(m + r) % 4].gone).map(r => { const [x, y] = BOWL[r]; return `<div class="bowl" style="left:${x}%;top:${y}%">${ART.bowl(G.p[(m + r) % 4].bowl)}</div>`; }).join('') : '';
-  $('mid').textContent = G ? (G.over ? 'Dinner is over' : `Round ${G.round}`) : '合菜';
+  $('mid').textContent = peek || (G ? (G.over ? 'Dinner is over' : `Round ${G.round}`) : '合菜');
 }
 
 function drawPeople() {
@@ -385,7 +406,7 @@ function drawPeople() {
 }
 
 function drawAsk() {
-  drawCoach();
+  drawCoach(); aim = { dish: {}, man: {} };
   const s = S(), G = s.G, m = me(), el = $('askBody'), mv = a => ({ u: 'move', a });
   $('join').hidden = (!solo && status === 'none') || m >= 0 || (G && !(!solo && s.seats.some(x => x.bot || !online(x))));
   const who = G ? F.actor(G) : -1, mine = G && who === m && !s.seats[m].bot;
@@ -423,47 +444,55 @@ function drawAsk() {
   let h = '';
   if (G.step === 'eat') h = '<h2>Your turn: eat something</h2><div class="row">' + L.map(a => a.t === 'eat' ? btn(mv(a), pic(a.d) + esc(label(a.d))) : btn(mv(a), 'Just push it around', 'quiet')).join('') + '</div>';
   if (G.step === 'leave') h = `<h2>You are full. Leave the table?</h2><p>Leaving is worth 1 point${G.ch[m] === 'Kid' && G.firstOut < 0 ? ', plus 3 for being first' : ''}. You take no more turns and nobody can feed you.</p><div class="row">${btn(mv(L[0]), '大家慢慢吃! Leave')}${btn(mv(L[1]), 'Stay', 'quiet')}</div>`;
+  const give = A => A.forEach(a => aim.man[a.to] = mv(a));
   if (G.step === 'serve') {
-    const turnOnly = L[0].t === 'turn', ok = x => L.some(a => a.s === x);
-    if (ui.s === undefined || !ok(ui.s)) ui.s = ok(0) ? 0 : L[0].s;
-    h = `<h2>Your turn: ${turnOnly ? 'turn the table' : 'serve some food'}</h2>${turnOnly ? '<p>There is nothing you can serve this time.</p>' : '<p>Pick one of the three dishes you can reach.</p>'}<div class="reach">` + [1, 0, -1].map(x => {
-      const k = F.mod(2 * m + G.off + x, 8), d = G.ring[k];
-      return `<button class="${ui.s === x ? 'on' : 'quiet'}" ${ok(x) ? '' : 'disabled'} data-a="${esc(JSON.stringify({ u: 'pick', s: x }))}">${ART.dish(d, G.left[k])}<span>${esc(DISH[d].n)}</span><span>${DISH[d].t} ${DISH[d].f}</span></button>`;
-    }).join('') + '</div>' + (turnOnly ? btn(mv({ t: 'turn', s: ui.s }), 'Leave it like this') : '<p>Whose bowl does it go in?</p><div class="row">' + L.filter(a => a.s === ui.s).map(a => btn(mv(a), face(a.to))).join('') + '</div>');
+    const turnOnly = L[0].t === 'turn', ok = x => L.some(a => a.s === x), at = x => F.mod(2 * m + G.off + x, 8);
+    if (turnOnly && ui.s === undefined) ui.s = 0;
+    [1, 0, -1].forEach(x => { if (ok(x)) aim.dish[at(x)] = { u: 'pick', s: x }; });
+    if (ui.s !== undefined) { aim.on = at(ui.s); if (!turnOnly) give(L.filter(a => a.s === ui.s)); }
+    h = `<h2>${turnOnly ? 'Nothing to serve. Turn the table if you like' : ui.s === undefined ? 'Your turn: tap a glowing dish' : `Now tap who gets the ${esc(DISH[G.ring[aim.on]].n.toLowerCase())}`}</h2><div class="reach">` + [1, 0, -1].map(x => {
+      const d = G.ring[at(x)];
+      return `<button class="${ui.s === x ? 'on' : 'quiet'}" ${ok(x) ? '' : 'disabled'} data-a="${esc(JSON.stringify({ u: 'pick', s: x }))}">${esc(DISH[d].n)}<small>${DISH[d].t} ${DISH[d].f}</small></button>`;
+    }).join('') + '</div>' + (turnOnly ? btn(mv({ t: 'turn', s: ui.s }), ui.s ? 'Turn it like this' : 'Leave it as it is') : '');
   }
   if (G.step === 'second') { const d = G.ring[F.slot(G, m)]; h = `<h2>A second helping of ${esc(DISH[d].n)}?</h2><div class="row">${btn(mv(L[0]), pic(d) + 'Yes, more')}${btn(mv(L[1]), 'No, thanks', 'quiet')}</div>`; }
   if (G.step === 'react') { const g = G.pend; h = `<h2>${cn(g.i)} gives you ${esc(DISH[g.d].n)}</h2><p>${DISH[g.d].t}, fullness ${DISH[g.d].f}. You ate ${F.full(G.p[m].belly)} and have ${F.full(G.p[m].bowl)} in your bowl. You are full at ${c.lo}–${c.hi}.</p><div class="row">${btn(mv(L[0]), pic(g.d) + 'Accept it')}${btn(mv(L[1]), "Play “I'm allergic!”", 'quiet')}</div>`; }
   if (G.step === 'talk') {
     const P = L.filter(a => a.t === 'play' && a.c === ui.c), has = ui.c && G.p[m].hand.includes(ui.c);
-    h = `<h2>Your turn: ${L.some(a => a.t === 'done') ? 'play one more card?' : 'play or discard a card'}</h2>`;
-    if (!has) h += '<p>Choose a card from your hand below.</p>';
+    const tap = t => `<p><strong>${t}</strong></p>`, drop = L.some(a => a.t === 'discard') ? btn(mv({ t: 'discard', c: ui.c }), 'Discard it', 'quiet') : '';
+    if (!has) h = `<h2>${L.some(a => a.t === 'done') ? 'Play one more card?' : 'Your turn: tap an action card'}</h2>`;
     else {
-      h += `<p><strong>${esc(CARD[ui.c].n)}</strong> ${esc(CARD[ui.c].d)}</p>`;
+      let acts = '';
+      h = `<h2>${esc(CARD[ui.c].n)}</h2><p>${esc(CARD[ui.c].d)}</p>`;
       if (!P.length) h += `<p class="note">You can't play this card right now.</p>`;
       else if (ui.c === 'more') {
         const ks = [...new Set(P.map(a => a.k))];
-        h += '<p>Which dish?</p><div class="row">' + ks.map(k => btn({ u: 'pick', k }, pic(G.ring[k]) + esc(label(G.ring[k])), ui.k === k ? 'on' : 'quiet')).join('') + '</div>';
-        if (ks.includes(ui.k)) h += '<p>Whose bowl?</p><div class="row">' + P.filter(a => a.k === ui.k).map(a => btn(mv(a), face(a.to))).join('') + '</div>';
+        if (ks.length === 1) ui.k = ks[0];
+        ks.forEach(k => aim.dish[k] = { u: 'pick', k });
+        if (ks.includes(ui.k)) { aim.on = ui.k; give(P.filter(a => a.k === ui.k)); h += tap(`Now tap who gets the ${esc(DISH[G.ring[ui.k]].n.toLowerCase())}.`); } else h += tap('Tap a glowing dish on the table.');
       } else if (ui.c === 'you') {
         const ds = [...new Set(P.map(a => a.d))];
-        h += '<p>Which food?</p><div class="row">' + ds.map(d => btn({ u: 'pick', d }, pic(d) + esc(label(d)), ui.d === d ? 'on' : 'quiet')).join('') + '</div>';
-        if (ds.includes(ui.d)) h += '<p>Whose bowl?</p><div class="row">' + P.filter(a => a.d === ui.d).map(a => btn(mv(a), face(a.to))).join('') + '</div>';
-      } else if (ui.c === 'wed') h += '<div class="row">' + P.map(a => btn(mv(a), face(a.to))).join('') + '</div>';
-      else if (ui.c === 'pack') h += '<div class="row">' + P.map(a => btn(mv(a), pic(a.d) + 'Pack ' + esc(label(a.d)))).join('') + '</div>';
+        if (ds.length === 1) ui.d = ds[0];
+        else acts = ds.map(d => btn({ u: 'pick', d }, pic(d) + esc(label(d)), ui.d === d ? 'on' : 'quiet')).join('');
+        if (ds.includes(ui.d)) { give(P.filter(a => a.d === ui.d)); h += tap(`Tap who gets your ${esc(DISH[ui.d].n.toLowerCase())}.`); } else h += tap('Which food are you giving away?');
+      } else if (ui.c === 'wed') { give(P); h += tap('Tap who you want to ask.'); }
+      else if (ui.c === 'pack') acts = P.map(a => btn(mv(a), pic(a.d) + 'Pack ' + esc(label(a.d)))).join('');
       else if (ui.c === 'spin') {
-        const o = ui.o || 0, st = x => x > 4 ? x - 8 : x < -3 ? x + 8 : x;
-        h += `<div class="row">${btn({ u: 'pick', o: st(o + 1) }, '↺ Turn', 'quiet')}${btn({ u: 'pick', o: st(o - 1) }, 'Turn ↻', 'quiet')}${o ? btn(mv({ t: 'play', c: 'spin', o }), 'Stop it here') : ''}</div>`;
-      } else h += '<div class="row">' + btn(mv(P[0]), 'Play it') + '</div>';
-      if (L.some(a => a.t === 'discard')) h += '<div class="row">' + btn(mv({ t: 'discard', c: ui.c }), 'Discard it instead', 'quiet') + '</div>';
+        for (let k = 0; k < 8; k++) { let o = F.mod(k - 2 * m - G.off, 8); if (o > 4) o -= 8; if (o) aim.dish[k] = { u: 'pick', o }; if (o && o === ui.o) aim.on = k; }
+        h += tap(ui.o ? 'Happy with that?' : 'Tap the dish you want in front of you.'); if (ui.o) acts = btn(mv({ t: 'play', c: 'spin', o: ui.o }), 'Stop it here');
+      } else acts = btn(mv(P[0]), 'Play it');
+      if (acts || drop) h += `<div class="row">${acts}${drop}</div>`;
     }
     if (L.some(a => a.t === 'done')) h += '<div class="row">' + btn(mv({ t: 'done' }), 'No, I am done', 'quiet') + '</div>';
   }
   el.innerHTML = h;
+  if (beat) $('ask').hidden = G.step === 'serve' || (G.step === 'talk' && !ui.c);
 }
 
 function render() {
   const s = S(), G = s.G, m = me();
-  const t = G ? G.tok : -1; if (t !== uiTok) { uiTok = t; ui = {}; }
+  const t = G ? G.tok : -1; if (t !== uiTok) { uiTok = t; ui = {}; if (G && !G.over && F.actor(G) === m) setTimeout(up); }
+  document.body.classList.toggle('game', !!G && !G.over); document.body.classList.toggle('solo', !!solo);
   const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.a : null;
   drawAsk(); drawTable(); drawPeople();
   const showHand = G && !G.over && m >= 0 && !G.p[m].gone;
@@ -479,11 +508,14 @@ function render() {
   const back = solo && net.G && !net.G.over && net.seats.some(x => x && x.pid === pid) ? 'The live dinner has started. Tap “Back to the live table” to join it.' : '';
   w = w || back;
   $('warn').hidden = !w; $('warn').textContent = w;
-  $('solo').textContent = solo ? (LINK.hasTable() ? 'Back to the live table' : 'Stop practising') : 'Practise alone';
+  $('solo').textContent = tut() ? 'Leave the tutorial' : solo ? (LINK.hasTable() ? 'Back to the live table' : 'Stop practising') : 'Practise alone';
+  const busyHere = G && !G.over && !solo && m >= 0; $('solo').hidden = !!busyHere; $('learn').hidden = !!busyHere || !!(solo && G && !G.over);
   $('stop').hidden = !(G && !G.over && isHost() && !tut());
   if (key && document.activeElement === document.body) { const b = [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === key); if (b) b.focus({ preventScroll: true }); }
 }
 
+// On a phone, bring the table back into view when it is needed.
+function up() { const y = $('table').getBoundingClientRect().top; if (y < -30 && innerWidth < 900 && !$('rules').open) scrollTo({ top: scrollY + y - 8, behavior: calm.matches ? 'auto' : 'smooth' }); }
 function info(i) {
   const s = S(), G = s.G, c = CHAR[s.chars[i]], q = G.p[i];
   $('rules').innerHTML = `<div class="man" style="padding:0"><div class="top">${ART.face(s.chars[i])}<h2>${s.chars[i]}</h2></div></div><ul><li>Full at ${c.lo}–${c.hi}</li>${c.love.length ? `<li>Loves ${listing(c.love)}: +1 each, +3 at most</li>` : ''}${c.hate.length ? `<li>Hates ${listing(c.hate)}: −1 each</li>` : ''}<li>${esc(c.power)}</li><li>Own goal: ${esc(c.goal)}</li></ul><h3>Eaten</h3><p>${q.belly.length ? q.belly.map(d => esc(label(d))).join(', ') : 'Nothing yet'}</p><h3>In the bowl</h3><p>${q.bowl.length ? q.bowl.map(d => esc(label(d))).join(', ') : 'Nothing'}</p><p style="margin-top:16px">${btn({ u: 'close' }, 'Close')}</p>`;
@@ -506,7 +538,9 @@ document.addEventListener('click', e => {
   problem = '';
   if (a.u === 'close') return $('rules').close();
   if (a.u === 'info') return info(a.i);
-  if (a.u === 'pick') { const { u, ...x } = a; if (x.c) ui = x; else Object.assign(ui, x); return render(); }
+  if (a.u === 'pick') { const { u, ...x } = a; if (x.c) ui = x; else Object.assign(ui, x); render(); if (x.c) up(); return; }
+  if (a.u === 'peek') return hint(`${DISH[a.d].n}: ${word[DISH[a.d].t]} ${DISH[a.d].f}`);
+  if (a.u === 'no') return aim.on !== undefined || Object.keys(aim.man).length ? hint(`${s.chars[a.i]} can’t take it`) : undefined;
   if (a.u === 'sit') { if (!myName()) { problem = 'Type your name first, then pick a seat.'; render(); $('name').focus(); return; } return send({ u: 'sit', seat: a.seat, name: myName() }); }
   if (a.u === 'up') return send({ u: 'up' });
   if (a.u === 'move') return send({ u: 'move', tok: s.G.tok, a: a.a });
