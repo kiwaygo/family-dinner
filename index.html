@@ -49,6 +49,19 @@ button.seat,button.seat:active{min-height:0;padding:0;background:none;box-shadow
 .aimm .seat:not(.go){opacity:.4}
 .aimm .seat .face{box-shadow:0 0 0 .8cqw #fff}
 .aimm .seat.go .face{box-shadow:0 0 0 1.6cqw var(--gold);animation:tap 1.1s ease-in-out infinite}
+.seat.free.go .face{opacity:1;box-shadow:0 0 0 1.4cqw var(--gold);animation:tap 1.1s ease-in-out infinite}.seat.free.go{opacity:1}.seat.free.go .face>*:not(:first-child){opacity:.55}
+.seat.sel .face{box-shadow:0 0 0 1.4cqw var(--gold)}
+.faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.faces button{display:grid;justify-items:center;gap:3px;padding:5px 0;background:none;box-shadow:none;font-size:13px;line-height:1.1}
+.faces .face{width:100%;max-width:58px;box-shadow:0 0 0 2px #e3c9ab}
+.faces .on{background:#ffe9a8;color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold)}
+.faces button:disabled{opacity:.3}
+@media(max-width:600px){.faces{grid-template-columns:repeat(3,minmax(0,1fr))}.faces .face{width:46px}}
+#go{display:grid;gap:10px;margin-top:12px}
+#go button{text-align:center}
+#go .big{font:400 20px 'Lilita One',system-ui;min-height:54px}
+header .new{background:var(--gold);color:var(--ink)}
+.line{border-top:2px dashed #e3c9ab;padding-top:12px;display:grid;gap:8px}
 .seat.go span{background:var(--gold)}
 @keyframes tap{50%{scale:1.08}}
 #mid{pointer-events:none;position:absolute;inset:40%;display:grid;place-content:center;text-align:center;font-weight:800;font-size:max(13px,3cqw);line-height:1.15}
@@ -142,15 +155,16 @@ dialog .bar{display:none}
     <section id="ask"><div id="join"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="off"></div><div id="askBody" style="display:grid;gap:12px"></div></section>
     <section id="hand" hidden></section>
     <section id="people"></section>
+    <section id="go" hidden></section>
     <details id="log" hidden><summary>What happened so far</summary><ol></ol></details>
   </div>
 </main>
 <dialog id="rules"></dialog>
-<script src="mqtt.min.js?v=3"></script>
-<script src="net.js?v=3"></script>
-<script src="game.js?v=3"></script>
-<script src="art.js?v=3"></script>
-<script src="tutorial.js?v=3"></script>
+<script src="mqtt.min.js?v=4"></script>
+<script src="net.js?v=4"></script>
+<script src="game.js?v=4"></script>
+<script src="art.js?v=4"></script>
+<script src="tutorial.js?v=4"></script>
 <script>
 {
 const $ = id => document.getElementById(id), F = window.FDW, { DISH, CHAR, CARD } = F;
@@ -254,13 +268,21 @@ function handle(s, who, m) {
     s.seats[m.seat] = { pid: who, name: nm, bot: false }; return true;
   }
   if (m.u === 'up' && !s.G && mine >= 0) { s.seats[mine] = null; return true; }
-  if (m.u === 'char' && !s.G && mine >= 0 && CHAR[m.ch]) { const j = s.chars.indexOf(m.ch); if (j >= 0) s.chars[j] = s.chars[mine]; s.chars[mine] = m.ch; return true; }
+  if (m.u === 'char' && !s.G && mine >= 0) return recast(s, mine, m.ch);
   if (m.u === 'move' && s.G && m.tok === s.G.tok && mine >= 0 && !s.seats[mine].bot && F.actor(s.G) === mine) {
     const beat = s === solo && tut();
     if (beat && !(beat.me && beat.me(m.a, s.G))) return false;
     const ok = F.act(s.G, m.a); if (ok && beat) s.tut++; return ok;
   }
   return false;
+}
+// Gives seat i another character. It swaps with an empty or computer seat, but never takes one from a person.
+function recast(s, i, ch) {
+  if (!Object.hasOwn(CHAR, ch)) return false;
+  const j = s.chars.indexOf(ch);
+  if (j === i || (j >= 0 && s.seats[j] && !s.seats[j].bot)) return false;
+  if (j >= 0) s.chars[j] = s.chars[i];
+  s.chars[i] = ch; return true;
 }
 // Computer players, run by the host.
 let timer = 0;
@@ -278,6 +300,8 @@ function run() {
 let aim = { dish: {}, man: {} }, peek = '', peekT = 0;   // what can be tapped on the table right now
 function hint(t) { peek = t; clearTimeout(peekT); peekT = setTimeout(() => { peek = ''; render(); }, 2600); render(); }
 let ui = {}, uiTok = -1, copied = false;
+const canSit = () => isHost() || !!(room && hostHere());
+const chosen = () => ui.seat === undefined ? me() : ui.seat;   // the seat being set up
 const me = () => S().seats.findIndex(x => x && x.pid === pid);
 const word = { Veggie: 'veggie', Protein: 'protein', Carb: 'carb', Sweet: 'sweet' };
 const listing = L => L.length ? L.map(t => ({ Veggie: 'veggies', Protein: 'protein', Carb: 'carbs', Sweet: 'sweets' })[t]).join(' and ') : '';
@@ -369,8 +393,9 @@ function drawTable() {
   const who = G ? F.actor(G) : -1;
   $('seats').innerHTML = [0, 1, 2, 3].map(r => {
     const i = (m + r) % 4, [x, y] = SEAT[r], p = s.seats[i];
-    const act = aim.man[i] || (hasM ? { u: 'no', i } : G ? { u: 'info', i } : (isHost() || (room && hostHere())) && i !== me() && (!p || p.bot || !online(p)) ? { u: 'sit', seat: i } : { u: 'no', i });
-    return `<button class="seat ${aim.man[i] ? 'go' : ''} ${i === who ? 'now' : ''} ${G ? (G.p[i].gone ? 'out' : '') : p ? '' : 'out'}" data-a="${esc(JSON.stringify(act))}" style="left:${x}%;top:${y}%">${ART.face(s.chars[i])}${G && !G.p[i].gone ? (G.p[i].skip ? '<i class="blush"></i>' : '') + (G.p[i].phone ? MARK.phone : '') + (G.bill === i ? MARK.bill : '') : ''}<span>${i === me() ? 'You' : esc(p ? (p.bot && !p.pid ? s.chars[i] : p.name) : 'Empty')}</span></button>`;
+    const act = aim.man[i] || (hasM ? { u: 'no', i } : G ? { u: 'info', i } : { u: 'seat', i });
+    const open = !G && me() < 0 && canSit() && (!p || p.bot || !online(p)), sel = !G && me() >= 0 && i === chosen();
+    return `<button class="seat ${aim.man[i] ? 'go' : ''} ${open ? 'free go' : ''} ${sel ? 'sel' : ''} ${i === who ? 'now' : ''} ${G ? (G.p[i].gone ? 'out' : '') : p ? '' : 'out'}" data-a="${esc(JSON.stringify(act))}" style="left:${x}%;top:${y}%">${ART.face(s.chars[i])}${G && !G.p[i].gone ? (G.p[i].skip ? '<i class="blush"></i>' : '') + (G.p[i].phone ? MARK.phone : '') + (G.bill === i ? MARK.bill : '') : ''}<span>${i === me() ? 'You' : esc(p ? (p.bot && !p.pid ? (G ? s.chars[i] : 'Computer') : p.name + (G || online(p) ? '' : ' (offline)')) : open ? 'Sit here' : 'Empty')}</span></button>`;
   }).join('');
   $('bowls').innerHTML = G ? [0, 1, 2, 3].filter(r => !G.p[(m + r) % 4].gone).map(r => { const [x, y] = BOWL[r]; return `<div class="bowl" style="left:${x}%;top:${y}%">${ART.bowl(G.p[(m + r) % 4].bowl)}</div>`; }).join('') : '';
   $('mid').textContent = peek || (G ? (G.over ? 'Dinner is over' : `Round ${G.round}`) : '合菜');
@@ -378,9 +403,10 @@ function drawTable() {
 
 function drawPeople() {
   const s = S(), G = s.G, m = me(), start = Math.max(0, m), who = G ? F.actor(G) : -1;
+  $('people').hidden = !G; if (!G) return;
   $('people').innerHTML = [0, 1, 2, 3].map(r => {
     const i = (start + r) % 4, x = s.seats[i], ch = s.chars[i], c = CHAR[ch], on = x && online(x);
-    const canSit = isHost() || (room && hostHere());
+    const can = canSit();
     let h = `<div class="man ${i === who ? 'now' : ''}"><div class="top">${ART.face(ch)}<div><h3>${esc(ch)}</h3><small>${x ? esc(x.name) + (i === m ? ' (you)' : '') + (x.bot && x.pid ? ' (computer)' : '') + (on ? '' : ' · offline') : 'Empty seat'}</small></div></div>`;
     if (G) {
       const q = G.p[i], t = F.full(q.belly), more = F.full(q.bowl);
@@ -391,18 +417,39 @@ function drawPeople() {
       h += btn({ u: 'info', i }, 'Details', 'quiet');
       if (!G.over && !q.gone) {
         if (x.bot && x.pid === pid && m === i) h += btn({ u: 'sit', seat: i }, 'Take my seat back');
-        else if (m < 0 && !solo && canSit && (x.bot || !on)) h += btn({ u: 'sit', seat: i }, 'Sit here');
+        else if (m < 0 && !solo && can && (x.bot || !on)) h += btn({ u: 'sit', seat: i }, 'Sit here');
         if (isHost() && !on) h += btn({ u: 'auto', seat: i }, 'Let the computer play');
       }
-    } else {
-      h += `<small>Full at ${c.lo}–${c.hi}.${c.love.length ? ' Loves ' + listing(c.love) + '.' : ''}${c.hate.length ? ' Hates ' + listing(c.hate) + '.' : ''} ${esc(c.power)}</small>`;
-      if (i === m) h += `<label class="note" for="char">Play as</label><select id="char">${Object.keys(CHAR).map(k => `<option ${k === ch ? 'selected' : ''}>${k}</option>`).join('')}</select>` + btn({ u: 'up' }, 'Stand up', 'quiet');
-      else if (canSit && (!x || x.bot || !on)) h += btn({ u: 'sit', seat: i }, 'Sit here');
-      if (isHost() && !x) h += btn({ u: 'bot', seat: i }, 'Add a computer player', 'quiet');
-      if (isHost() && x && (x.bot || !on) && i !== m) h += btn({ u: 'kick', seat: i }, 'Empty this seat', 'quiet');
     }
     return h + '</div>';
   }).join('');
+}
+
+// The seat picked on the table: whose it is, which character, and what can be done with it.
+function drawSeat(i) {
+  const s = S(), m = me(), x = s.seats[i], ch = s.chars[i], c = CHAR[ch], mine = i === m, bot = x && x.bot, edit = mine || (bot && isHost());
+  const human = k => { const j = s.chars.indexOf(k); return j >= 0 && j !== i && s.seats[j] && !s.seats[j].bot; };
+  let h = `<h2>${mine ? 'You play as ' + ch : bot ? 'Computer: ' + ch : x ? esc(x.name) + ': ' + ch : 'Empty seat'}</h2>`;
+  if (x) h += `<p>Full at ${c.lo}–${c.hi}.${c.love.length ? ' Loves ' + listing(c.love) + '.' : ''}${c.hate.length ? ' Hates ' + listing(c.hate) + '.' : ''} ${esc(c.power)}</p>`;
+  if (edit) h += `<div class="faces" role="group" aria-label="Choose a character">${Object.keys(CHAR).map(k => `<button class="${k === ch ? 'on' : ''}" ${human(k) ? 'disabled' : ''} aria-pressed="${k === ch}" data-a="${esc(JSON.stringify({ u: 'char', seat: i, ch: k }))}">${ART.face(k)}<span>${k}</span></button>`).join('')}</div>`;
+  let b = '';
+  if (!mine && !solo && (!x || bot || !online(x))) b += btn({ u: 'sit', seat: i }, 'Move here', 'quiet');
+  if (isHost() && !x) b += btn({ u: 'bot', seat: i }, 'Add a computer player');
+  if (isHost() && !solo && x && !mine && (bot || !online(x))) b += btn({ u: 'kick', seat: i }, 'Empty this seat', 'quiet');
+  if (mine && !solo) b += btn({ u: 'up' }, 'Stand up', 'quiet');
+  if (b) h += `<div class="row">${b}</div>`;
+  if (mine) h += `<p class="note">${isHost() ? 'Tap another seat to set up a computer player.' : 'The host starts the dinner when everyone is ready.'}</p>`;
+  else h += `<p class="note">${bot && !isHost() ? 'Only the host can change a computer player. ' : ''}Tap your own seat to go back to your character.</p>`;
+  return h;
+}
+// Starting the dinner sits alone at the bottom, and only works once the host is seated.
+function drawGo() {
+  const s = S(), m = me(), el = $('go');
+  el.hidden = !!s.G || !isHost(); if (el.hidden) return;
+  const gaps = s.seats.filter(x => !x).length, away = s.seats.filter(x => x && !online(x)).length, one = gaps === 1;
+  el.innerHTML = m < 0 ? '<button class="big" disabled>Take a seat first</button>'
+    : ui.sure && gaps ? `<h2>${gaps} ${one ? 'seat is' : 'seats are'} empty</h2><p>${one ? 'A computer player' : 'Computer players'} will fill ${one ? 'it' : 'them'}. Start anyway?</p><div class="row">${btn({ u: 'wait' }, 'Keep waiting')}${btn({ u: 'start', ok: 1 }, 'Start anyway', 'quiet')}</div>`
+      : btn({ u: 'start' }, 'Start dinner', 'big') + `<p class="note">${gaps ? `${4 - gaps} of 4 seats taken.` : 'Everyone is seated.'}${away ? ` ${away} offline.` : ''}${solo ? '' : ' You are the host, so keep this page open and on screen while everyone plays.'}</p>`;
 }
 
 function drawAsk() {
@@ -412,15 +459,14 @@ function drawAsk() {
   const who = G ? F.actor(G) : -1, mine = G && who === m && !s.seats[m].bot;
   $('ask').classList.toggle('mine', !!mine);
   if (!G) {
-    const n = s.seats.filter(Boolean).length;
-    if (!solo && status === 'none') return el.innerHTML = `<h2>Start a family dinner</h2><p>Start a table, send the invite link to your family, and play from your own phones or computers. No account needed.</p><div class="row">${btn({ u: 'table' }, 'Start a table')}${LINK.last() ? btn({ u: 'back' }, 'Return to my last table', 'quiet') : ''}${btn({ u: 'learn' }, 'Learn to play first', 'quiet')}</div>`;
-    let h = '<h2>Who is coming to dinner?</h2>';
-    if (!solo && status === 'connecting') h += '<p>Connecting to the other players…</p>';
-    else if (!solo && !isHost() && !hostHere() && status === 'on') h += owner ? '<p>Setting the table…</p>' : '<p>Waiting for the host to open this page. You can practise alone until then.</p>';
-    else if (solo || status === 'on') h += m < 0 ? '<p>Type your name and pick a seat.</p>' : isHost() ? '' : '<p>You are seated. The host starts the dinner when everyone is ready.</p>';
-    if (!solo) h += `<p>New to the game? ${'The tutorial takes about two minutes, and your seat stays yours.'}</p>` + btn({ u: 'learn' }, 'Learn to play', 'quiet');
-    if (isHost()) h += `<p>${n} of 4 seats taken. Computer players fill the rest.</p>` + btn({ u: 'start' }, 'Start dinner');
-    if (isHost() && !solo) h += btn({ u: 'invite' }, copied ? 'Link copied' : 'Invite your family', 'quiet') + `<p class="note" style="overflow-wrap:anywhere;user-select:all">${esc(LINK.link())}</p><p class="note">You are the host. Keep this page open and on screen while everyone plays.</p>`;
+    if (!solo && status === 'none') return el.innerHTML = `<h2>Start a family dinner</h2><p>Start a table, send the invite link to your family, and play from your own phones or computers. No account needed.</p><div class="row">${btn({ u: 'table' }, 'Start a table')}${LINK.last() ? btn({ u: 'back' }, 'Return to my last table', 'quiet') : ''}</div>`;
+    let h = '';
+    if (!solo && status === 'connecting') h = '<h2>Setting the table…</h2><p>Connecting to the other players.</p>';
+    else if (!canSit() && status === 'on') h = owner ? '<h2>Setting the table…</h2>' : '<h2>Waiting for the host</h2><p>You can take a seat when the host opens their page. Until then, try the tutorial or practise alone.</p>';
+    else if (!canSit()) h = '<h2>Who is coming to dinner?</h2>';
+    else if (m < 0) h = '<h2>Tap a glowing seat to sit down</h2><p>You can change your character afterwards.</p>';
+    else h = drawSeat(chosen());
+    if (isHost() && !solo) h += `<div class="line">${btn({ u: 'invite' }, copied ? 'Link copied' : 'Invite your family', 'quiet')}<p class="note" style="overflow-wrap:anywhere;user-select:all">${esc(LINK.link())}</p></div>`;
     return el.innerHTML = h;
   }
   if (G.over) {
@@ -494,7 +540,7 @@ function render() {
   const t = G ? G.tok : -1; if (t !== uiTok) { uiTok = t; ui = {}; if (G && !G.over && F.actor(G) === m) setTimeout(up); }
   document.body.classList.toggle('game', !!G && !G.over); document.body.classList.toggle('solo', !!solo);
   const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.a : null;
-  drawAsk(); drawTable(); drawPeople();
+  drawAsk(); drawGo(); drawTable(); drawPeople();
   const showHand = G && !G.over && m >= 0 && !G.p[m].gone;
   $('hand').hidden = !showHand;
   if (showHand) {
@@ -510,6 +556,7 @@ function render() {
   $('warn').hidden = !w; $('warn').textContent = w;
   $('solo').textContent = tut() ? 'Leave the tutorial' : solo ? (LINK.hasTable() ? 'Back to the live table' : 'Stop practising') : 'Practise alone';
   const busyHere = G && !G.over && !solo && m >= 0; $('solo').hidden = !!busyHere; $('learn').hidden = !!busyHere || !!(solo && G && !G.over);
+  $('learn').classList.toggle('new', !store.get('fdw-taught'));
   $('stop').hidden = !(G && !G.over && isHost() && !tut());
   if (key && document.activeElement === document.body) { const b = [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === key); if (b) b.focus({ preventScroll: true }); }
 }
@@ -541,7 +588,16 @@ document.addEventListener('click', e => {
   if (a.u === 'pick') { const { u, ...x } = a; if (x.c) ui = x; else Object.assign(ui, x); render(); if (x.c) up(); return; }
   if (a.u === 'peek') return hint(`${DISH[a.d].n}: ${word[DISH[a.d].t]} ${DISH[a.d].f}`);
   if (a.u === 'no') return aim.on !== undefined || Object.keys(aim.man).length ? hint(`${s.chars[a.i]} can’t take it`) : undefined;
-  if (a.u === 'sit') { if (!myName()) { problem = 'Type your name first, then pick a seat.'; render(); $('name').focus(); return; } return send({ u: 'sit', seat: a.seat, name: myName() }); }
+  if (a.u === 'seat') {
+    if (s.G) return;
+    if (me() >= 0) { ui = { seat: a.i }; return render(); }
+    if (!canSit()) return hint('Not open yet');
+    const x = s.seats[a.i]; if (x && !x.bot && online(x)) return hint('That seat is taken');
+    a.u = 'sit'; a.seat = a.i;
+  }
+  if (a.u === 'wait') { ui = {}; return render(); }
+  if (a.u === 'char') { if (a.seat === me()) return send({ u: 'char', ch: a.ch }); if (isHost() && s.seats[a.seat] && s.seats[a.seat].bot && !s.G && recast(s, a.seat, a.ch)) commit(s); return; }
+  if (a.u === 'sit') { ui = {}; if (!myName()) { problem = 'Type your name first, then tap a seat.'; render(); $('name').focus(); return; } return send({ u: 'sit', seat: a.seat, name: myName() }); }
   if (a.u === 'up') return send({ u: 'up' });
   if (a.u === 'move') return send({ u: 'move', tok: s.G.tok, a: a.a });
   if (a.u === 'learn') return learn();
@@ -561,15 +617,17 @@ document.addEventListener('click', e => {
   if (a.u === 'bot') s.seats[a.seat] = botSeat();
   if (a.u === 'kick') s.seats[a.seat] = null;
   if (a.u === 'auto' && s.seats[a.seat]) s.seats[a.seat].bot = true;
-  if (a.u === 'start' && !s.G) { s.seats = s.seats.map(x => x || botSeat()); s.G = F.start(s.chars); }
+  if (a.u === 'start' && !s.G) {
+    if (me() < 0) return;
+    if (!a.ok && s.seats.some(x => !x)) { ui = { sure: 1 }; render(); $('go').scrollIntoView({ block: 'nearest' }); return; }
+    s.seats = s.seats.map(x => x || botSeat()); s.G = F.start(s.chars); }
   if (a.u === 'again') s.G = null;
   commit(s);
 });
-document.addEventListener('change', e => { if (e.target.id === 'char') send({ u: 'char', ch: e.target.value }); });
 $('name').addEventListener('input', () => { store.set('fdw-name', $('name').value); if (room) room.presence({ name: myName() }).catch(() => {}); });
 $('rulesBtn').onclick = rules;
 function practise() { solo = blank(); solo.seats = [{ pid, name: myName() || 'You', bot: false }, botSeat(), botSeat(), botSeat()]; run(); render(); scrollTo(0, 0); }
-function learn() { practise(); solo.tut = 0; solo.G = LESSON.deal(); commit(solo); }
+function learn() { store.set('fdw-taught', '1'); practise(); solo.tut = 0; solo.G = LESSON.deal(); commit(solo); }
 $('solo').onclick = () => { problem = ''; if (solo) { solo = null; run(); render(); } else practise(); };
 $('learn').onclick = learn;
 let sure = 0;
