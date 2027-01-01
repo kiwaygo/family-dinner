@@ -41,6 +41,32 @@ main{display:grid;gap:16px;padding:0 16px 32px;max-width:1240px;margin:auto}
 .seat.out{opacity:.45}
 .seat span{display:block;width:max-content;max-width:150%;margin:-1.6cqw 0 0 50%;translate:-50%;position:relative;background:#fff;border-radius:8px;padding:0 7px;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mid{position:absolute;inset:40%;display:grid;place-content:center;text-align:center;font-weight:800;font-size:max(13px,3cqw);line-height:1.15}
+#bowls{position:absolute;inset:0;pointer-events:none}
+.bowl{position:absolute;width:13.5%;translate:-50% -50%}
+.bowl svg{display:block;width:100%}
+.seat .mark{position:absolute;right:-6%;top:-6%;width:44%;height:44%;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;padding:3%}
+.seat .mark.two{right:auto;left:-6%}
+.seat .blush{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;background:#e0112b66}
+.seat.chomp .face{animation:chomp .28s ease 3}
+@keyframes chomp{50%{transform:scale(1.07,.92)}}
+#say{position:absolute;inset:0;pointer-events:none;z-index:3}
+.say{position:absolute;max-width:38%;width:max-content;background:#fff;border-radius:14px;padding:7px 10px;font-size:max(13px,2.7cqw);line-height:1.22;font-weight:800;box-shadow:0 2px 0 #5c070d55,0 3px 12px #3b050866;opacity:0;scale:.6;transition:opacity .18s,scale .18s;overflow-wrap:break-word}
+.say.up{opacity:1;scale:1}
+.say b{font:400 1.14em/1.05 'Lilita One',system-ui;color:var(--red)}
+.say::after{content:'';position:absolute;border:9px solid transparent}
+.s0{left:0;bottom:0;transform-origin:100% 75%}.s0::after{left:calc(100% - 3px);bottom:16px;border-left-color:#fff}
+.s1{left:0;bottom:62%;transform-origin:25% 100%}.s1::after{top:calc(100% - 3px);left:20px;border-top-color:#fff}
+.s2{left:61%;top:0;transform-origin:0 25%}.s2::after{right:calc(100% - 3px);top:16px;border-right-color:#fff}
+.s3{right:0;top:65%;transform-origin:75% 0}.s3::after{bottom:calc(100% - 3px);right:20px;border-bottom-color:#fff}
+.fly{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%;z-index:2;pointer-events:none}
+.fly svg{display:block;width:100%}
+#coach{background:var(--gold);display:grid;gap:10px}
+#coach p{font-weight:700;font-size:17px;line-height:1.4}
+#coach button{background:var(--ink);color:#fff;box-shadow:none}
+#coach button.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.tut #askBody [data-a]:not(:disabled):not(.on),.tut #hand [data-a]:not(:disabled):not(.on){outline:4px solid #1c5fa8;outline-offset:2px}
+.tut .cards button:disabled{opacity:.45!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 section{background:var(--cloth);border-radius:18px;padding:16px}
 section h2{font-size:22px}
 #ask{display:grid;gap:12px}
@@ -69,7 +95,8 @@ section h2{font-size:22px}
 .chips svg{width:30px;height:30px}
 .man button{font-size:14px;width:100%;text-align:center}
 .man select{width:100%;min-height:44px;border-radius:12px;border:2px solid #e3c9ab;background:#fff;font-size:16px;padding:0 8px}
-#log ol{list-style:none;margin:8px 0 0;padding:0;max-height:220px;overflow:auto;font-size:15px}
+#log{background:var(--deep);color:#fff;border-radius:18px;padding:0 16px}#log summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}#log summary::before{content:'+';margin-inline-end:10px;font-size:20px}#log[open] summary::before{content:'−'}
+#log ol{list-style:none;margin:0 0 12px;padding:0;max-height:220px;overflow:auto;font-size:15px}
 #log li{padding:3px 0}#log li:first-child{font-weight:800}
 #name{width:100%;min-height:44px;border-radius:12px;border:2px solid #e3c9ab;padding:0 12px;background:#fff;font-size:16px}
 .note{font-size:14px;color:var(--soft);font-weight:700}
@@ -85,28 +112,30 @@ dialog .bar{display:none}
 @media(max-width:600px){header h1{flex-basis:100%}}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#left{position:sticky;top:12px}#table{width:min(100%,82dvh,560px)}}
 #left,#right{display:grid;gap:16px}
-@media(prefers-reduced-motion:reduce){#turn,.dish{transition:none}}
+@media(prefers-reduced-motion:reduce){#turn,.dish,.say{transition:none}.seat.chomp .face{animation:none}}
 </style>
 </head>
 <body>
-<header><h1>Family Dinner Wars</h1><button id="solo">Practise alone</button><button id="rulesBtn">Rules</button><button id="stop" hidden>End dinner</button></header>
+<header><h1>Family Dinner Wars</h1><button id="solo">Practise alone</button><button id="learn">Tutorial</button><button id="rulesBtn">Rules</button><button id="stop" hidden>End dinner</button></header>
 <main>
   <div id="left">
-    <div id="table"><div class="wood"></div><div id="turn"></div><div id="mid"></div><div id="seats"></div></div>
+    <div id="table"><div class="wood"></div><div id="turn"></div><div id="mid"></div><div id="bowls"></div><div id="seats"></div><div id="say"><div class="say s0"></div><div class="say s1"></div><div class="say s2"></div><div class="say s3"></div></div></div><p id="sr" class="sr" role="log" aria-live="polite"></p>
   </div>
   <div id="right">
     <section id="warn" role="status" hidden></section>
-    <section id="ask" aria-live="polite"><div id="join"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="off"></div><div id="askBody" style="display:grid;gap:12px"></div></section>
+    <section id="coach" aria-live="polite" hidden></section>
+    <section id="ask"><div id="join"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="off"></div><div id="askBody" style="display:grid;gap:12px"></div></section>
     <section id="hand" hidden></section>
     <section id="people"></section>
-    <section id="log" hidden></section>
+    <details id="log" hidden><summary>What happened so far</summary><ol></ol></details>
   </div>
 </main>
 <dialog id="rules"></dialog>
-<script src="mqtt.min.js"></script>
-<script src="net.js"></script>
-<script src="game.js"></script>
-<script src="art.js"></script>
+<script src="mqtt.min.js?v=2"></script>
+<script src="net.js?v=2"></script>
+<script src="game.js?v=2"></script>
+<script src="art.js?v=2"></script>
+<script src="tutorial.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id), F = window.FDW, { DISH, CHAR, CARD } = F;
@@ -211,17 +240,23 @@ function handle(s, who, m) {
   }
   if (m.u === 'up' && !s.G && mine >= 0) { s.seats[mine] = null; return true; }
   if (m.u === 'char' && !s.G && mine >= 0 && CHAR[m.ch]) { const j = s.chars.indexOf(m.ch); if (j >= 0) s.chars[j] = s.chars[mine]; s.chars[mine] = m.ch; return true; }
-  if (m.u === 'move' && s.G && m.tok === s.G.tok && mine >= 0 && !s.seats[mine].bot && F.actor(s.G) === mine) return F.act(s.G, m.a);
+  if (m.u === 'move' && s.G && m.tok === s.G.tok && mine >= 0 && !s.seats[mine].bot && F.actor(s.G) === mine) {
+    const beat = s === solo && tut();
+    if (beat && !(beat.me && beat.me(m.a, s.G))) return false;
+    const ok = F.act(s.G, m.a); if (ok && beat) s.tut++; return ok;
+  }
   return false;
 }
 // Computer players, run by the host.
 let timer = 0;
+const tut = () => solo && solo.tut !== undefined ? LESSON.steps[solo.tut] : null;
 function run() {
   clearTimeout(timer);
-  const s = S(), G = s.G;
+  const s = S(), G = s.G, beat = tut();
+  if (beat) { if (beat.bot) timer = setTimeout(() => { if (S() !== s || tut() !== beat) return; const a = F.legal(G).find(x => beat.bot(x, G)); if (a && F.act(G, a)) { s.tut++; commit(s); } }, 3000); return; }
   if (!isHost() || !G || G.over || !s.seats[F.actor(G)].bot) return;
   const tok = G.tok;
-  timer = setTimeout(() => { if (isHost() && S() === s && s.G === G && G.tok === tok && F.act(G, F.bot(G))) commit(s); }, 1500);
+  timer = setTimeout(() => { if (isHost() && S() === s && s.G === G && G.tok === tok && F.act(G, F.bot(G))) commit(s); }, 2300);
 }
 
 /* ---------- what the player sees ---------- */
@@ -231,6 +266,77 @@ const word = { Veggie: 'veggie', Protein: 'protein', Carb: 'carb', Sweet: 'sweet
 const listing = L => L.length ? L.map(t => ({ Veggie: 'veggies', Protein: 'protein', Carb: 'carbs', Sweet: 'sweets' })[t]).join(' and ') : '';
 const label = d => `${DISH[d].n} (${DISH[d].f})`;
 const pic = d => ART.dish(d, 1);
+
+/* ---------- acting it out at the table ---------- */
+const SEAT = [[50, 92], [9, 50], [50, 8], [91, 50]], BOWL = [[67, 88], [12, 67], [33, 12], [88, 33]];   // by place, in % of the table: me, left, top, right
+const MARK = {
+  phone: '<svg class="mark" viewBox="0 0 24 24" role="img" aria-label="On the phone"><rect x="7" y="2" width="10" height="20" rx="2.5" fill="#2a1712"/><rect x="8.6" y="5" width="6.8" height="12.5" fill="#8fd3e8"/></svg>',
+  bill: '<svg class="mark two" viewBox="0 0 24 24" role="img" aria-label="Has the bill"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z" fill="#ffe9a8" stroke="#a3161c"/><path d="M8 7h8M8 11h8M8 15h5" stroke="#a3161c" stroke-width="1.6"/></svg>',
+};
+const TALK = {
+  Kid: { take: 'I want {d}!', give: '{j}, you have my {d}.', stay: 'Five more minutes!' },
+  Grandma: { take: 'A little {d} for me.', give: 'Eat, {j}, eat! Have some {d}.', stay: 'No rush, no rush.' },
+  Teenager: { take: '{d}. Mine.', give: '{j}. {d}. Whatever.', stay: 'Still hungry.' },
+  Parent: { take: 'Finally, some {d}.', give: '{j}, finish this {d}.', stay: 'I am not done yet.' },
+  Auntie: { take: 'Just a tiny bit of {d}.', give: '{j}, this {d} is good for you.', stay: 'I will just sit here.' },
+  Grandpa: { take: 'Ah, {d}. That reminds me…', give: '{j}, try the {d}. In my day…', stay: 'I have one more story.' },
+};
+function words(G, e) {
+  const me = G.ch[e.i], dish = e.d >= 0 ? DISH[e.d].n.toLowerCase() : '', c = CHAR[me], fill = t => { t = esc(t.replace('{d}', dish).replace('{j}', G.ch[e.j] || '')); return t.replace(/(^|[.!?] )([a-z])/g, x => x.toUpperCase()); };
+  if (e.k === 'eat') return fill(c.hate.includes(DISH[e.d].t) ? 'Bleh, {d}…' : c.love.includes(DISH[e.d].t) ? 'Yum, {d}!' : 'Mmm, {d}.');
+  if (e.k === 'give') return fill(TALK[me][e.i === e.j ? 'take' : 'give']);
+  if (e.k === 'refuse') return `<b>${esc(CARD.no.n)}</b>`;
+  if (e.k === 'card') return `<b>${esc((e.c === 'wed' ? G.ch[e.j] + ', ' + CARD.wed.n[0].toLowerCase() + CARD.wed.n.slice(1) : CARD[e.c].n))}</b>`;
+  return { leave: '<b>大家慢慢吃!</b><br>I am off.', stay: TALK[me].stay, push: 'I am eating, I am eating.', none: 'Nothing left here?', skip: 'Let’s change the subject…' }[e.k] || '';
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+let seen = { id: null, n: 0 }, lines = [[], [], [], []], showing = [0, 0, 0, 0], jobs = [];
+const spot = (G, i) => (i - Math.max(0, me()) + 4) % 4;
+function dishAt(G, k) { const t = (180 + 45 * (k - G.off - 2 * Math.max(0, me()))) * Math.PI / 180; return [50 + 22 * Math.sin(t), 50 - 22 * Math.cos(t)]; }
+function later(f, ms) { jobs.push(setTimeout(f, ms)); }
+function hush() { jobs.forEach(clearTimeout); jobs = []; lines = [[], [], [], []]; showing = [0, 0, 0, 0]; document.querySelectorAll('.say').forEach(e => e.classList.remove('up')); document.querySelectorAll('.fly').forEach(e => e.remove()); }
+function speak(r, html) { lines[r].push(html); if (!showing[r]) nextLine(r); }
+function nextLine(r) {
+  const el = document.querySelector('.s' + r), t = lines[r].shift();
+  if (!t) { showing[r] = 0; el.classList.remove('up'); return; }
+  showing[r] = 1; el.innerHTML = t; el.classList.add('up');
+  const began = Date.now();
+  (function hold() { const d = Date.now() - began; if (d > 4200 || (d > 1500 && lines[r].length)) nextLine(r); else later(hold, 200); })();
+}
+function fly(d, from, to, wait, shrink) {
+  if (calm.matches || document.hidden) return;
+  later(() => {
+    const f = document.createElement('div'); f.className = 'fly'; f.innerHTML = ART.dish(d, 1); $('table').append(f);
+    const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 - 7], at = ([x, y], s) => ({ left: x + '%', top: y + '%', scale: s });
+    f.animate([at(from, 1), at(mid, 1.35), at(to, shrink ? .3 : .85)], { duration: 850, easing: 'ease-in-out' }).onfinish = () => f.remove();
+  }, wait);
+}
+// Plays everything that happened since the last picture. A page that joins or reloads starts from now.
+function actOut() {
+  const G = S().G;
+  if (!G || !G.ev || seen.id !== G.id) { if (seen.id) hush(); seen = { id: G && G.ev ? G.id : null, n: G && G.en || 0 }; return; }
+  G.ev.filter(e => e.n > seen.n).forEach((e, x) => {
+    const r = spot(G, e.i), wait = x * 500, w = words(G, e), src = e.src >= 0 ? dishAt(G, e.src) : BOWL[r];
+    later(() => { if (w) speak(r, w); }, wait);
+    if (e.k === 'eat') { fly(e.d, BOWL[r], SEAT[r], wait, 1); later(() => { const s = $('seats').children[r]; if (s) { s.classList.add('chomp'); setTimeout(() => s.classList.remove('chomp'), 900); } }, wait + 700); }
+    if (e.k === 'give') fly(e.d, src, BOWL[spot(G, e.j)], wait + (e.src >= 0 ? 600 : 0));
+    if (e.k === 'refuse') fly(e.d, BOWL[r], e.src >= 0 ? src : BOWL[spot(G, e.j)], wait);
+  });
+  seen.n = G.en;
+}
+
+function drawCoach() {
+  const b = tut(), el = $('coach');
+  document.body.classList.toggle('tut', !!b); el.hidden = !b;
+  $('ask').hidden = !!b && !b.me; if (!b) return;
+  if (b.end) {
+    const r = F.score(solo.G, 0);
+    el.innerHTML = `<h2>You left first, and you are full</h2><p>At the end, points are counted like this: ${r.parts.map(p => `${p[0].toLowerCase()} ${p[1] > 0 ? '+' : '−'}${Math.abs(p[1])}`).join(', ')}. You would score ${r.total}.</p><p>Being hungry or stuffed loses a point for every step outside the green. Dinner ends when one person is left, or when only two dishes still have food after a round.</p><p>Each character has their own range, tastes, power and goal. Tap Details on a player to see them.</p><div class="row">${btn({ u: 'practise' }, 'Practise a full dinner')}${btn({ u: 'quit' }, LINK.hasTable() ? 'Back to the live table' : 'Done', 'quiet')}</div>`;
+    return;
+  }
+  const n = LESSON.steps.slice(0, solo.tut + 1).filter(x => x.next || x.me).length;
+  el.innerHTML = `<small><strong>Tutorial, step ${Math.max(1, n)} of ${LESSON.count}</strong></small><p>${esc(b.say)}</p><div><div class="bar" style="background:#fff"><i style="left:37.5%;width:20.6%"></i><u style="width:${F.full(solo.G.p[0].belly) / 16 * 100}%"></u></div><small><strong>You ate ${F.full(solo.G.p[0].belly)}. Full at 6–9</strong></small></div><div class="row">${b.next ? btn({ u: 'next' }, 'Next') : ''}${btn({ u: 'quit' }, 'Leave the tutorial', 'quiet')}</div>`;
+}
 
 function drawTable() {
   const s = S(), G = s.G, m = Math.max(0, me()), ring = G ? G.ring : [0, 1, 2, 3, 4, 5, 6, 7];
@@ -242,9 +348,10 @@ function drawTable() {
   T.style.setProperty('--r', 180 - 45 * (off + 2 * m) + 'deg');
   const who = G ? F.actor(G) : -1;
   $('seats').innerHTML = [0, 1, 2, 3].map(r => {
-    const i = (m + r) % 4, [x, y] = [[50, 92], [9, 50], [50, 8], [91, 50]][r], p = s.seats[i];
-    return `<div class="seat ${i === who ? 'now' : ''} ${G ? (G.p[i].gone ? 'out' : '') : p ? '' : 'out'}" style="left:${x}%;top:${y}%">${ART.face(s.chars[i])}<span>${i === me() ? 'You' : esc(p ? p.name : 'Empty')}</span></div>`;
+    const i = (m + r) % 4, [x, y] = SEAT[r], p = s.seats[i];
+    return `<div class="seat ${i === who ? 'now' : ''} ${G ? (G.p[i].gone ? 'out' : '') : p ? '' : 'out'}" style="left:${x}%;top:${y}%">${ART.face(s.chars[i])}${G && !G.p[i].gone ? (G.p[i].skip ? '<i class="blush"></i>' : '') + (G.p[i].phone ? MARK.phone : '') + (G.bill === i ? MARK.bill : '') : ''}<span>${i === me() ? 'You' : esc(p ? (p.bot && !p.pid ? s.chars[i] : p.name) : 'Empty')}</span></div>`;
   }).join('');
+  $('bowls').innerHTML = G ? [0, 1, 2, 3].filter(r => !G.p[(m + r) % 4].gone).map(r => { const [x, y] = BOWL[r]; return `<div class="bowl" style="left:${x}%;top:${y}%">${ART.bowl(G.p[(m + r) % 4].bowl)}</div>`; }).join('') : '';
   $('mid').textContent = G ? (G.over ? 'Dinner is over' : `Round ${G.round}`) : '合菜';
 }
 
@@ -278,17 +385,19 @@ function drawPeople() {
 }
 
 function drawAsk() {
+  drawCoach();
   const s = S(), G = s.G, m = me(), el = $('askBody'), mv = a => ({ u: 'move', a });
   $('join').hidden = (!solo && status === 'none') || m >= 0 || (G && !(!solo && s.seats.some(x => x.bot || !online(x))));
   const who = G ? F.actor(G) : -1, mine = G && who === m && !s.seats[m].bot;
   $('ask').classList.toggle('mine', !!mine);
   if (!G) {
     const n = s.seats.filter(Boolean).length;
-    if (!solo && status === 'none') return el.innerHTML = `<h2>Start a family dinner</h2><p>Start a table, send the invite link to your family, and play from your own phones or computers. No account needed.</p><div class="row">${btn({ u: 'table' }, 'Start a table')}${LINK.last() ? btn({ u: 'back' }, 'Return to my last table', 'quiet') : ''}</div>`;
+    if (!solo && status === 'none') return el.innerHTML = `<h2>Start a family dinner</h2><p>Start a table, send the invite link to your family, and play from your own phones or computers. No account needed.</p><div class="row">${btn({ u: 'table' }, 'Start a table')}${LINK.last() ? btn({ u: 'back' }, 'Return to my last table', 'quiet') : ''}${btn({ u: 'learn' }, 'Learn to play first', 'quiet')}</div>`;
     let h = '<h2>Who is coming to dinner?</h2>';
     if (!solo && status === 'connecting') h += '<p>Connecting to the other players…</p>';
     else if (!solo && !isHost() && !hostHere() && status === 'on') h += owner ? '<p>Setting the table…</p>' : '<p>Waiting for the host to open this page. You can practise alone until then.</p>';
     else if (solo || status === 'on') h += m < 0 ? '<p>Type your name and pick a seat.</p>' : isHost() ? '' : '<p>You are seated. The host starts the dinner when everyone is ready.</p>';
+    if (!solo) h += `<p>New to the game? ${'The tutorial takes about two minutes, and your seat stays yours.'}</p>` + btn({ u: 'learn' }, 'Learn to play', 'quiet');
     if (isHost()) h += `<p>${n} of 4 seats taken. Computer players fill the rest.</p>` + btn({ u: 'start' }, 'Start dinner');
     if (isHost() && !solo) h += btn({ u: 'invite' }, copied ? 'Link copied' : 'Invite your family', 'quiet') + `<p class="note" style="overflow-wrap:anywhere;user-select:all">${esc(LINK.link())}</p><p class="note">You are the host. Keep this page open and on screen while everyone plays.</p>`;
     return el.innerHTML = h;
@@ -308,7 +417,9 @@ function drawAsk() {
     return el.innerHTML = h;
   }
   if (waiting) return el.innerHTML = '<h2>Sending your move…</h2>';
-  const L = F.legal(G), c = CHAR[G.ch[m]], face = j => ART.face(s.chars[j]) + (j === m ? 'My bowl' : cn(j));
+  const beat = tut();
+  if (beat && !beat.me) return el.innerHTML = '';
+  const L = F.legal(G).filter(a => !beat || beat.me(a, G)), c = CHAR[G.ch[m]], face = j => ART.face(s.chars[j]) + (j === m ? 'My bowl' : cn(j));
   let h = '';
   if (G.step === 'eat') h = '<h2>Your turn: eat something</h2><div class="row">' + L.map(a => a.t === 'eat' ? btn(mv(a), pic(a.d) + esc(label(a.d))) : btn(mv(a), 'Just push it around', 'quiet')).join('') + '</div>';
   if (G.step === 'leave') h = `<h2>You are full. Leave the table?</h2><p>Leaving is worth 1 point${G.ch[m] === 'Kid' && G.firstOut < 0 ? ', plus 3 for being first' : ''}. You take no more turns and nobody can feed you.</p><div class="row">${btn(mv(L[0]), '大家慢慢吃! Leave')}${btn(mv(L[1]), 'Stay', 'quiet')}</div>`;
@@ -359,14 +470,17 @@ function render() {
   $('hand').hidden = !showHand;
   if (showHand) {
     const live = G.step === 'talk' && G.turn === m && !s.seats[m].bot && !waiting;
-    $('hand').innerHTML = `<h2>Your action cards</h2><div class="cards" style="margin-top:10px">` + G.p[m].hand.map(c => `<button class="card ${live && ui.c === c ? 'on' : ''}" ${live ? '' : 'disabled style="opacity:1"'} data-a="${esc(JSON.stringify({ u: 'pick', c }))}"><strong>${esc(CARD[c].n)}</strong><span>${esc(CARD[c].d)}</span></button>`).join('') + '</div>';
+    $('hand').innerHTML = `<h2>Your action cards</h2><div class="cards" style="margin-top:10px">` + G.p[m].hand.map(c => `<button class="card ${live && ui.c === c ? 'on' : ''}" ${live && (!tut() || (tut().me && F.legal(G).some(a => a.c === c && tut().me(a, G)))) ? '' : 'disabled style="opacity:1"'} data-a="${esc(JSON.stringify({ u: 'pick', c }))}"><strong>${esc(CARD[c].n)}</strong><span>${esc(CARD[c].d)}</span></button>`).join('') + '</div>';
   }
   $('log').hidden = !G;
-  if (G) $('log').innerHTML = '<h2>At the table</h2><ol>' + G.log.slice().reverse().map(x => `<li>${esc(x)}</li>`).join('') + '</ol>';
-  const w = problem || (!solo && status === 'off' ? 'This browser cannot join the live game. Open the link in an up-to-date Safari or Chrome. You can still practise alone.' : !solo && status === 'on' && downAt && Date.now() - downAt > 8000 ? 'Cannot reach the other players. Check your internet connection. Still trying…' : '');
+  if (G) { $('log').lastElementChild.innerHTML = G.log.slice().reverse().map(x => `<li>${esc(x)}</li>`).join(''); const last = G.log[G.log.length - 1]; if ($('sr').textContent !== last) $('sr').textContent = last; }
+  actOut();
+  let w = problem || (!solo && status === 'off' ? 'This browser cannot join the live game. Open the link in an up-to-date Safari or Chrome. You can still practise alone.' : !solo && status === 'on' && downAt && Date.now() - downAt > 8000 ? 'Cannot reach the other players. Check your internet connection. Still trying…' : '');
+  const back = solo && net.G && !net.G.over && net.seats.some(x => x && x.pid === pid) ? 'The live dinner has started. Tap “Back to the live table” to join it.' : '';
+  w = w || back;
   $('warn').hidden = !w; $('warn').textContent = w;
-  $('solo').textContent = solo ? 'Back to the live table' : 'Practise alone';
-  $('stop').hidden = !(G && !G.over && isHost());
+  $('solo').textContent = solo ? (LINK.hasTable() ? 'Back to the live table' : 'Stop practising') : 'Practise alone';
+  $('stop').hidden = !(G && !G.over && isHost() && !tut());
   if (key && document.activeElement === document.body) { const b = [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === key); if (b) b.focus({ preventScroll: true }); }
 }
 
@@ -396,6 +510,10 @@ document.addEventListener('click', e => {
   if (a.u === 'sit') { if (!myName()) { problem = 'Type your name first, then pick a seat.'; render(); $('name').focus(); return; } return send({ u: 'sit', seat: a.seat, name: myName() }); }
   if (a.u === 'up') return send({ u: 'up' });
   if (a.u === 'move') return send({ u: 'move', tok: s.G.tok, a: a.a });
+  if (a.u === 'learn') return learn();
+  if (a.u === 'next') { solo.tut++; return commit(solo); }
+  if (a.u === 'quit') { solo = null; run(); return render(); }
+  if (a.u === 'practise') { practise(); return; }
   if (a.u === 'table') { LINK.create(); opened = Date.now(); return connect(); }
   if (a.u === 'back') { LINK.resume(); opened = Date.now(); return connect(); }
   if (!isHost()) return;
@@ -416,11 +534,10 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { if (e.target.id === 'char') send({ u: 'char', ch: e.target.value }); });
 $('name').addEventListener('input', () => { store.set('fdw-name', $('name').value); if (room) room.presence({ name: myName() }).catch(() => {}); });
 $('rulesBtn').onclick = rules;
-$('solo').onclick = () => {
-  problem = '';
-  if (solo) solo = null; else { solo = blank(); solo.seats = [{ pid, name: myName() || 'You', bot: false }, botSeat(), botSeat(), botSeat()]; }
-  run(); render();
-};
+function practise() { solo = blank(); solo.seats = [{ pid, name: myName() || 'You', bot: false }, botSeat(), botSeat(), botSeat()]; run(); render(); scrollTo(0, 0); }
+function learn() { practise(); solo.tut = 0; solo.G = LESSON.deal(); commit(solo); }
+$('solo').onclick = () => { problem = ''; if (solo) { solo = null; run(); render(); } else practise(); };
+$('learn').onclick = learn;
 let sure = 0;
 // Keeps a phone from going to sleep during dinner, where the browser allows it.
 let lock = null;

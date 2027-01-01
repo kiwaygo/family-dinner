@@ -43,7 +43,7 @@
     for (const c in CARD) for (let i = 0; i < CARD[c].k; i++) deck.push(c);
     shuffle(deck);
     const G = {
-      tok: 1, step: '', ch: chars.slice(), ring: shuffle([0, 1, 2, 3, 4, 5, 6, 7]), left: Array(D).fill(3), off: 0,
+      id: Math.random().toString(36).slice(2), en: 0, ev: [], tok: 1, step: '', ch: chars.slice(), ring: shuffle([0, 1, 2, 3, 4, 5, 6, 7]), left: Array(D).fill(3), off: 0,
       turn: Math.floor(rnd() * N), first: 0, round: 1, talks: 0, deck, disc: [], pend: null, log: [],
       p: chars.map(() => ({ bowl: [], belly: [], hand: [], gone: false, skip: false, phone: false, fed: 0, talked: 0 })),
       firstOut: -1, bill: -1, over: false,
@@ -55,6 +55,8 @@
     return G;
   }
   function say(G, m) { G.log.push(m); if (G.log.length > 40) G.log.shift(); }
+  // What just happened, for the table to act out: eat, give, refuse, card, leave, stay, push, none, skip.
+  function ev(G, e) { G.en = (G.en || 0) + 1; (G.ev = G.ev || []).push({ n: G.en, ...e }); if (G.ev.length > 14) G.ev.shift(); }
   function draw(G) { if (!G.deck.length) { G.deck = shuffle(G.disc); G.disc = []; } return G.deck.pop(); }
   const slot = (G, i) => mod(2 * i + G.off, D);           // ring index of the dish in front of player i
   const room = (G, i, j) => !G.p[j].gone && !(G.p[j].phone && i !== j) &&
@@ -71,14 +73,14 @@
   }
   function eat(G, d) {
     const q = G.p[G.turn];
-    drop(q.bowl, d); q.belly.push(d);
+    drop(q.bowl, d); q.belly.push(d); ev(G, { k: 'eat', i: G.turn, d });
     say(G, `${G.ch[G.turn]} eats ${DISH[d].n}.`);
     toLeave(G);
   }
   function toLeave(G) { if (!G.p[G.turn].bowl.length && inRange(G, G.turn)) G.step = 'leave'; else toServe(G); }
   function toServe(G) {
     const q = G.p[G.turn];
-    if (q.skip) { q.skip = false; say(G, `${G.ch[G.turn]} is too embarrassed to serve.`); return toTalk(G); }
+    if (q.skip) { q.skip = false; ev(G, { k: 'skip', i: G.turn }); say(G, `${G.ch[G.turn]} is too embarrassed to serve.`); return toTalk(G); }
     G.step = 'serve';
   }
   function toTalk(G) {
@@ -104,6 +106,7 @@
   // i gives dish d to j. src is a ring index, or -1 when it comes from i's own bowl.
   function give(G, i, j, d, src, next) {
     const g = { i, j, d, src, next };
+    ev(G, { k: 'give', i, j, d, src });
     if (i !== j && G.p[j].hand.includes('no')) { G.pend = g; G.step = 'react'; return; }
     land(G, g);
   }
@@ -165,13 +168,13 @@
     G.tok++;
     switch (a.t) {
       case 'eat': eat(G, a.d); break;
-      case 'skipeat': say(G, `${me} pushes food around the bowl.`); toServe(G); break;
+      case 'skipeat': ev(G, { k: 'push', i }); say(G, `${me} pushes food around the bowl.`); toServe(G); break;
       case 'leave':
-        q.gone = true; if (G.firstOut < 0) G.firstOut = i;
+        q.gone = true; ev(G, { k: 'leave', i }); if (G.firstOut < 0) G.firstOut = i;
         say(G, `${me} leaves the table: “大家慢慢吃!”`);
         G.disc.push(...q.hand); q.hand = []; endTurn(G); break;
-      case 'stay': toServe(G); break;
-      case 'turn': G.off += a.s; say(G, `${me} finds nothing to serve.`); toTalk(G); break;
+      case 'stay': ev(G, { k: 'stay', i }); toServe(G); break;
+      case 'turn': G.off += a.s; ev(G, { k: 'none', i }); say(G, `${me} finds nothing to serve.`); toTalk(G); break;
       case 'serve': { G.off += a.s; const k = slot(G, i); G.left[k]--; give(G, i, a.to, G.ring[k], k, 'serve'); break; }
       case 'again': { const k = slot(G, i); G.left[k]--; give(G, i, i, G.ring[k], k, 'second'); break; }
       case 'enough': toTalk(G); break;
@@ -180,6 +183,7 @@
       case 'accept': { const g = G.pend; G.pend = null; land(G, g); break; }
       case 'refuse': {
         const g = G.pend, r = G.p[g.j]; G.pend = null;
+        ev(G, { k: 'refuse', i: g.j, j: g.i, d: g.d, src: g.src });
         drop(r.hand, 'no'); G.disc.push('no'); r.hand.push(draw(G));
         if (g.src >= 0) G.left[g.src]++; else G.p[g.i].bowl.push(g.d);
         say(G, `${G.ch[g.j]}: “I'm allergic!” The ${DISH[g.d].n} goes back.`);
@@ -187,7 +191,7 @@
       }
       case 'play': {
         const c = a.c, T = a.to !== undefined ? G.ch[a.to] : '';
-        drop(q.hand, c); q.talked++;
+        drop(q.hand, c); q.talked++; ev(G, { k: 'card', i, c, j: a.to === undefined ? -1 : a.to, d: a.d === undefined ? -1 : a.d });
         if (c !== 'bill') G.disc.push(c);
         say(G, `${me}: “${CARD[c].n}”`);
         if (c === 'more') { G.left[a.k]--; give(G, i, a.to, G.ring[a.k], a.k, 'played'); break; }

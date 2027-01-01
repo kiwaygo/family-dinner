@@ -22,6 +22,9 @@
   ];
   const dish = (d, left) => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="53" cy="56" rx="45" ry="44" fill="#0003"/><circle cx="50" cy="50" r="45" fill="#fff"/><circle cx="50" cy="50" r="41" fill="none" stroke="#2c62a8" stroke-width="3"/><circle cx="50" cy="50" r="34" fill="#e9eef3"/>${left ? FOOD[d]() : '<path d="M38 56q10 7 24-2" stroke="#b98b5d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="58" cy="42" r="2" fill="#b98b5d"/>'}</svg>`;
 
+  // A rice bowl seen from above with everything that is in it.
+  const bowl = L => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="53" cy="57" rx="46" ry="44" fill="#0003"/><circle cx="50" cy="50" r="46" fill="#1f5fa8"/><circle cx="50" cy="50" r="40" fill="#fff"/><circle cx="50" cy="50" r="35" fill="#dfe8f0"/>${L.slice(0, 4).map((d, i) => { const [x, y, z] = L.length === 1 ? [0, 0, 1] : L.length === 2 ? [[4, 22, .64], [32, 14, .64]][i] : [[2, 8, .58], [40, 8, .58], [21, 38, .58], [21, 18, .5]][i]; return `<g transform="translate(${x} ${y}) scale(${z})">${FOOD[d]()}</g>`; }).join('')}</svg>`;
+
   const head = (skin, shade) => `<circle cx="28" cy="54" r="6" fill="${shade}"/><circle cx="72" cy="54" r="6" fill="${shade}"/><path d="M28 46a22 24 0 0 1 44 0v10a22 23 0 0 1-44 0z" fill="${skin}"/>`;
   const eyes = (y = 54) => `<circle cx="41" cy="${y}" r="2.8" fill="#2a1712"/><circle cx="59" cy="${y}" r="2.8" fill="#2a1712"/>`;
   const body = c => `<path d="M12 104q3-25 38-25t38 25z" fill="${c}"/>`;
@@ -35,5 +38,5 @@
     Grandpa: ['#c9c2e6', body('#4a6b3c') + head('#eec29a', '#d8a67c') + `<path d="M27 50q-5-8 1-15M73 50q5-8-1-15" stroke="#eeeef0" stroke-width="7" stroke-linecap="round" fill="none"/>` + eyes() + `<path d="M34 47q7-5 12 0M54 47q7-5 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 62q-12-3-16 7q10 3 16-3q6 6 16 3q-4-10-16-7" fill="#fff"/><path d="M45 72q5 5 10 0" fill="#8b2a1c"/>`],
   };
   const face = n => `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${FACE[n][0]}"/>${FACE[n][1]}</svg>`;
-  root.ART = { dish, face };
+  root.ART = { dish, bowl, face };
 })(window);
