@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Dinner Wars</title>
+<meta name="description" content="A live four-player game about a shared Chinese family dinner. Be full, not stuffed.">
+<meta property="og:title" content="Family Dinner Wars">
+<meta property="og:description" content="Come to dinner. Be full, not stuffed.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&family=Noto+Sans+TC:wght@700&display=swap">
+<style>
+:root{--red:#a3161c;--deep:#7c0d14;--cloth:#fff6e6;--ink:#33100d;--gold:#ffc93c;--soft:#8b5148}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:var(--red);color:var(--ink);font:500 16px/1.45 Nunito,'Noto Sans TC',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Lilita One','Noto Sans TC',system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--gold);font-weight:800;cursor:pointer;box-shadow:0 3px 0 #c98a10;text-align:start}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #c98a10}
+button.quiet{background:#fff;box-shadow:inset 0 0 0 2px #e3c9ab}
+button.on{background:var(--ink);color:#fff;box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #1c5fa8;outline-offset:2px}
+header{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 16px;max-width:1240px;margin:auto;color:#fff}
+header h1{font-size:28px;flex:1 1 200px}
+header button{background:var(--deep);color:#fff;box-shadow:none}
+main{display:grid;gap:16px;padding:0 16px 32px;max-width:1240px;margin:auto}
+#table{position:relative;width:min(100%,560px);aspect-ratio:1;margin:auto;container-type:inline-size}
+.wood{position:absolute;inset:7%;border-radius:50%;background:var(--cloth);box-shadow:0 0 0 1.6cqw #c98a10,0 3cqw 0 1.6cqw #5c070d}
+#turn{position:absolute;inset:19%;border-radius:50%;background:radial-gradient(circle,#d9ecec 0 18%,#b9dcdd 19% 100%);box-shadow:inset 0 0 0 .8cqw #fff,0 1cqw 0 #8bb3b5;transform:rotate(var(--r,0deg));transition:transform .7s ease}
+.dish{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;margin:-13%;transform:rotate(var(--a)) translateY(-137%) rotate(calc(-1*var(--a) - var(--r,0deg)));transition:transform .7s ease}
+.face{border-radius:50%;overflow:hidden}
+.dish svg{display:block;width:100%}
+.dish b{position:absolute;right:0;bottom:0;min-width:5.6cqw;height:5.6cqw;border-radius:3cqw;background:var(--ink);color:#fff;font-size:max(13px,3cqw);line-height:5.6cqw;text-align:center}
+.seat{position:absolute;width:19%;text-align:center;translate:-50% -50%}
+.seat .face{display:block;width:100%;border-radius:50%;box-shadow:0 0 0 .8cqw #fff}
+.seat.now .face{box-shadow:0 0 0 1.3cqw var(--gold)}
+.seat.out{opacity:.45}
+.seat span{display:block;width:max-content;max-width:150%;margin:-1.6cqw 0 0 50%;translate:-50%;position:relative;background:#fff;border-radius:8px;padding:0 7px;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mid{position:absolute;inset:40%;display:grid;place-content:center;text-align:center;font-weight:800;font-size:max(13px,3cqw);line-height:1.15}
+section{background:var(--cloth);border-radius:18px;padding:16px}
+section h2{font-size:22px}
+#ask{display:grid;gap:12px}
+#ask.mine{box-shadow:0 0 0 4px var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{display:inline-flex;align-items:center;gap:8px}
+.row svg{width:36px;height:36px;flex:none}
+.reach{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.reach button{display:grid;justify-items:center;gap:2px;text-align:center;font-size:14px;line-height:1.2;padding:8px 4px}
+.reach svg{width:58px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{background:#fff;border-radius:12px;padding:10px;font-size:13px;line-height:1.3;box-shadow:inset 0 0 0 2px #e3c9ab;display:flex;flex-direction:column;gap:6px;align-items:start;justify-content:start}
+.card strong{font:400 16px/1.1 'Lilita One',system-ui;color:var(--red)}
+.card.on{background:#ffe9a8;color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold)}
+#people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:none;padding:0}
+.man{background:var(--cloth);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start}
+.man.now{box-shadow:0 0 0 4px var(--gold)}
+.man .top{display:flex;gap:10px;align-items:center}
+.man .face{width:46px;flex:none}
+.man h3{font-size:18px;overflow-wrap:anywhere}
+.man small{font-size:13px;color:var(--soft);font-weight:700;display:block;line-height:1.25}
+.bar{position:relative;height:14px;border-radius:7px;background:#ecd9bf;overflow:hidden}
+.bar i{position:absolute;inset-block:0;background:#8ecb7a}
+.bar u{position:absolute;inset-block:3px;left:0;border-radius:0 5px 5px 0;background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;min-height:30px;align-items:center;font-size:13px}
+.chips svg{width:30px;height:30px}
+.man button{font-size:14px;width:100%;text-align:center}
+.man select{width:100%;min-height:44px;border-radius:12px;border:2px solid #e3c9ab;background:#fff;font-size:16px;padding:0 8px}
+#log ol{list-style:none;margin:8px 0 0;padding:0;max-height:220px;overflow:auto;font-size:15px}
+#log li{padding:3px 0}#log li:first-child{font-weight:800}
+#name{width:100%;min-height:44px;border-radius:12px;border:2px solid #e3c9ab;padding:0 12px;background:#fff;font-size:16px}
+.note{font-size:14px;color:var(--soft);font-weight:700}
+#warn{background:var(--gold);font-weight:700;padding:12px 16px}
+.rank{display:grid;gap:10px}
+.rank div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.rank .face{width:44px}.rank b{font:400 30px 'Lilita One',system-ui}
+dialog{border:0;border-radius:18px;padding:20px;max-width:640px;width:calc(100% - 24px);max-height:88dvh;overflow:auto;background:var(--cloth);color:var(--ink)}
+dialog::backdrop{background:#3b0508cc}
+dialog ul,dialog ol{padding-inline-start:20px;margin:8px 0 16px}dialog li{margin:4px 0}
+dialog h3{font-size:19px;margin-top:12px}
+dialog .bar{display:none}
+@media(max-width:600px){header h1{flex-basis:100%}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#left{position:sticky;top:12px}#table{width:min(100%,82dvh,560px)}}
+#left,#right{display:grid;gap:16px}
+@media(prefers-reduced-motion:reduce){#turn,.dish{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>Family Dinner Wars</h1><button id="solo">Practise alone</button><button id="rulesBtn">Rules</button><button id="stop" hidden>End dinner</button></header>
+<main>
+  <div id="left">
+    <div id="table"><div class="wood"></div><div id="turn"></div><div id="mid"></div><div id="seats"></div></div>
+  </div>
+  <div id="right">
+    <section id="warn" role="status" hidden></section>
+    <section id="ask" aria-live="polite"><div id="join"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="off"></div><div id="askBody" style="display:grid;gap:12px"></div></section>
+    <section id="hand" hidden></section>
+    <section id="people"></section>
+    <section id="log" hidden></section>
+  </div>
+</main>
+<dialog id="rules"></dialog>
+<script src="mqtt.min.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+<script src="art.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), F = window.FDW, { DISH, CHAR, CARD } = F;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const btn = (a, html, cls = '') => `<button class="${cls}" data-a="${esc(JSON.stringify(a))}">${html}</button>`;
+const uid = () => Math.random().toString(36).slice(2, 12);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const copy = x => JSON.parse(JSON.stringify(x));
+
+const pid = store.get('fdw-pid') || uid(); store.set('fdw-pid', pid);
+$('name').value = store.get('fdw-name') || '';
+const blank = () => ({ v: 0, seats: [null, null, null, null], chars: ['Kid', 'Grandma', 'Teenager', 'Parent'], G: null, done: [] });
+
+/* ---------- live connection ----------
+   The owner's page is the host: it alone applies moves and writes the db doc live/game.
+   Everyone else puts their move in their own room presence (which any invited person may set),
+   the host picks it up, and the result comes back through the doc. */
+let net = blank(), solo = null, loaded = false, status = 'connecting', problem = '';
+let db = null, room = null, owner = false, host = false, peers = [], waiting = null, opened = Date.now(), downAt = 0;
+const S = () => solo || net;
+const isHost = () => !!solo || host;
+const myName = () => $('name').value.trim().slice(0, 16);
+const online = s => s.bot || s.pid === pid || peers.some(p => p.presence.pid === s.pid);
+const hostHere = () => host || peers.some(p => p.presence.host);
+
+async function connect() {
+  const c = window.LINK;
+  if (!window.mqtt || !window.crypto || !crypto.subtle) { status = 'off'; return render(); }
+  if (!c.hasTable()) { status = 'none'; return render(); }
+  status = 'connecting'; render();
+  const use = n => c.use(n).catch(() => null);
+  const [user, d, r] = await Promise.all([use('user'), use('db'), use('room')]);
+  owner = user ? await user.isOwner() : false; db = d; room = r;
+  if (!db || !room) { status = 'off'; return render(); }
+  status = 'on'; setTimeout(render, 9000);
+  db.doc('live/game').onSnapshot(s => {
+    if (s.metadata.fromCache && !loaded) return;
+    loaded = true;
+    if (!host && s.exists && s.data().v >= net.v) { net = copy(s.data()); settle(); }
+    elect(); render();
+  }, () => { status = 'off'; host = false; render(); });
+  const lost = () => { status = 'off'; host = false; render(); };
+  room.presence({ pid, name: myName(), own: owner ? opened : null }).catch(() => {});
+  room.onPeers(x => { peers = x.peers; elect(); if (host) pickUp(); render(); }, lost);
+  room.onConnection(up => { if (up) downAt = 0; else if (!downAt) { downAt = Date.now(); setTimeout(render, 8500); } elect(); render(); }, lost);
+  room.on('sync', async m => {
+    if (host || !m.data || !(m.data.v > net.v)) return;
+    try { const s = await db.doc('live/game').get(); if (!host && s.exists && s.data().v > net.v) { net = copy(s.data()); settle(); render(); } } catch {}
+  }, () => {});
+  setTimeout(() => { elect(); render(); }, 2600);
+  render();
+}
+// The owner may have the page open twice; the one opened first runs the game.
+function elect() {
+  if (!owner || !loaded || !room || Date.now() - opened < 2500 || !room.connected()) return;
+  const mine = peers.filter(p => p.isMe && p.presence.own).sort((a, b) => a.presence.own - b.presence.own || (a.peer < b.peer ? -1 : 1));
+  const win = !!mine.length && mine[0].sameTab;
+  if (win !== host) { host = win; room.presence({ host: win || null }).catch(() => {}); if (host) { waiting = null; room.presence({ act: null }).catch(() => {}); pickUp(); } run(); }
+}
+function pickUp() {
+  let hit = false;
+  for (const p of peers) {
+    const a = p.presence.act;
+    if (p.sameTab || !a || typeof a.id !== 'string' || net.done.includes(a.id)) continue;
+    net.done.push(a.id); if (net.done.length > 40) net.done.shift();
+    handle(net, String(p.presence.pid), a); hit = true;
+  }
+  if (hit) commit(net);
+}
+function settle() {
+  if (waiting && net.done.includes(waiting.id)) { waiting = null; room && room.presence({ act: null }).catch(() => {}); }
+}
+function send(msg) {
+  if (isHost()) { if (handle(S(), pid, msg)) commit(S()); return; }
+  waiting = { ...msg, id: uid() };
+  const id = waiting.id;
+  room.presence({ act: waiting }).catch(() => { if (waiting && waiting.id === id) { waiting = null; problem = 'That did not go through. Please try again.'; render(); } });
+  render();
+}
+let busy = false, dirty = false;
+async function save() {
+  dirty = true; if (busy) return; busy = true;
+  let fails = 0;
+  while (dirty && host) {
+    dirty = false; const body = copy(net);
+    try { await db.doc('live/game').set(body); room.emit('sync', { v: body.v }).catch(() => {}); if (fails) { problem = ''; render(); } fails = 0; }
+    catch (e) { fails++; dirty = true; problem = 'The game is not reaching the other players. Retrying…'; render(); await new Promise(r => setTimeout(r, Math.min(8000, 800 * 2 ** fails))); }
+  }
+  busy = false;
+}
+function commit(s) { s.v++; if (s === net) save(); problem = ''; run(); render(); }
+
+// The only place shared state changes. Returns whether anything changed.
+function handle(s, who, m) {
+  const mine = s.seats.findIndex(x => x && x.pid === who);
+  const free = x => !x || x.bot || !online(x);
+  const nm = typeof m.name === 'string' && m.name.trim().slice(0, 16) || 'Guest';
+  if (m.u === 'sit') {
+    if (![0, 1, 2, 3].includes(m.seat) || (m.seat !== mine && !free(s.seats[m.seat]))) return false;
+    if (mine >= 0 && mine !== m.seat) { if (s.G) return false; s.seats[mine] = null; }
+    s.seats[m.seat] = { pid: who, name: nm, bot: false }; return true;
+  }
+  if (m.u === 'up' && !s.G && mine >= 0) { s.seats[mine] = null; return true; }
+  if (m.u === 'char' && !s.G && mine >= 0 && CHAR[m.ch]) { const j = s.chars.indexOf(m.ch); if (j >= 0) s.chars[j] = s.chars[mine]; s.chars[mine] = m.ch; return true; }
+  if (m.u === 'move' && s.G && m.tok === s.G.tok && mine >= 0 && !s.seats[mine].bot && F.actor(s.G) === mine) return F.act(s.G, m.a);
+  return false;
+}
+// Computer players, run by the host.
+let timer = 0;
+function run() {
+  clearTimeout(timer);
+  const s = S(), G = s.G;
+  if (!isHost() || !G || G.over || !s.seats[F.actor(G)].bot) return;
+  const tok = G.tok;
+  timer = setTimeout(() => { if (isHost() && S() === s && s.G === G && G.tok === tok && F.act(G, F.bot(G))) commit(s); }, 1500);
+}
+
+/* ---------- what the player sees ---------- */
+let ui = {}, uiTok = -1, copied = false;
+const me = () => S().seats.findIndex(x => x && x.pid === pid);
+const word = { Veggie: 'veggie', Protein: 'protein', Carb: 'carb', Sweet: 'sweet' };
+const listing = L => L.length ? L.map(t => ({ Veggie: 'veggies', Protein: 'protein', Carb: 'carbs', Sweet: 'sweets' })[t]).join(' and ') : '';
+const label = d => `${DISH[d].n} (${DISH[d].f})`;
+const pic = d => ART.dish(d, 1);
+
+function drawTable() {
+  const s = S(), G = s.G, m = Math.max(0, me()), ring = G ? G.ring : [0, 1, 2, 3, 4, 5, 6, 7];
+  const off = (G ? G.off : 0) + (G ? (ui.s || ui.o || 0) : 0);
+  const T = $('turn');
+  if (!T.children.length || T.dataset.ring !== ring.join()) { T.dataset.ring = ring.join(); T.innerHTML = ring.map((d, k) => `<div class="dish" style="--a:${k * 45}deg"></div>`).join(''); T.dataset.left = ''; }
+  const left = G ? G.left : Array(8).fill(3);
+  if (T.dataset.left !== left.join()) { T.dataset.left = left.join(); [...T.children].forEach((e, k) => e.innerHTML = ART.dish(ring[k], left[k]) + `<b>${left[k]}</b>`); }
+  T.style.setProperty('--r', 180 - 45 * (off + 2 * m) + 'deg');
+  const who = G ? F.actor(G) : -1;
+  $('seats').innerHTML = [0, 1, 2, 3].map(r => {
+    const i = (m + r) % 4, [x, y] = [[50, 92], [9, 50], [50, 8], [91, 50]][r], p = s.seats[i];
+    return `<div class="seat ${i === who ? 'now' : ''} ${G ? (G.p[i].gone ? 'out' : '') : p ? '' : 'out'}" style="left:${x}%;top:${y}%">${ART.face(s.chars[i])}<span>${i === me() ? 'You' : esc(p ? p.name : 'Empty')}</span></div>`;
+  }).join('');
+  $('mid').textContent = G ? (G.over ? 'Dinner is over' : `Round ${G.round}`) : '合菜';
+}
+
+function drawPeople() {
+  const s = S(), G = s.G, m = me(), start = Math.max(0, m), who = G ? F.actor(G) : -1;
+  $('people').innerHTML = [0, 1, 2, 3].map(r => {
+    const i = (start + r) % 4, x = s.seats[i], ch = s.chars[i], c = CHAR[ch], on = x && online(x);
+    const canSit = isHost() || (room && hostHere());
+    let h = `<div class="man ${i === who ? 'now' : ''}"><div class="top">${ART.face(ch)}<div><h3>${esc(ch)}</h3><small>${x ? esc(x.name) + (i === m ? ' (you)' : '') + (x.bot && x.pid ? ' (computer)' : '') + (on ? '' : ' · offline') : 'Empty seat'}</small></div></div>`;
+    if (G) {
+      const q = G.p[i], t = F.full(q.belly), more = F.full(q.bowl);
+      const tags = [q.gone && 'Left the table', q.phone && 'On the phone', q.skip && 'Embarrassed', G.bill === i && 'Has the bill'].filter(Boolean).join(' · ');
+      h += `<div><div class="bar"><i style="left:${c.lo / 16 * 100}%;width:${(c.hi - c.lo + .3) / 16 * 100}%"></i><u style="width:${Math.min(100, t / 16 * 100)}%"></u></div><small>Ate ${t}${more ? `, ${more} more in bowl` : ''}. Full at ${c.lo}–${c.hi}</small></div>`;
+      h += `<div class="chips">${q.bowl.length ? q.bowl.map(d => `<span title="${esc(label(d))}" role="img" aria-label="${esc(label(d))}">${pic(d)}</span>`).join('') : '<small>Empty bowl</small>'}</div>`;
+      if (tags) h += `<small>${tags}</small>`;
+      h += btn({ u: 'info', i }, 'Details', 'quiet');
+      if (!G.over && !q.gone) {
+        if (x.bot && x.pid === pid && m === i) h += btn({ u: 'sit', seat: i }, 'Take my seat back');
+        else if (m < 0 && !solo && canSit && (x.bot || !on)) h += btn({ u: 'sit', seat: i }, 'Sit here');
+        if (isHost() && !on) h += btn({ u: 'auto', seat: i }, 'Let the computer play');
+      }
+    } else {
+      h += `<small>Full at ${c.lo}–${c.hi}.${c.love.length ? ' Loves ' + listing(c.love) + '.' : ''}${c.hate.length ? ' Hates ' + listing(c.hate) + '.' : ''} ${esc(c.power)}</small>`;
+      if (i === m) h += `<label class="note" for="char">Play as</label><select id="char">${Object.keys(CHAR).map(k => `<option ${k === ch ? 'selected' : ''}>${k}</option>`).join('')}</select>` + btn({ u: 'up' }, 'Stand up', 'quiet');
+      else if (canSit && (!x || x.bot || !on)) h += btn({ u: 'sit', seat: i }, 'Sit here');
+      if (isHost() && !x) h += btn({ u: 'bot', seat: i }, 'Add a computer player', 'quiet');
+      if (isHost() && x && (x.bot || !on) && i !== m) h += btn({ u: 'kick', seat: i }, 'Empty this seat', 'quiet');
+    }
+    return h + '</div>';
+  }).join('');
+}
+
+function drawAsk() {
+  const s = S(), G = s.G, m = me(), el = $('askBody'), mv = a => ({ u: 'move', a });
+  $('join').hidden = (!solo && status === 'none') || m >= 0 || (G && !(!solo && s.seats.some(x => x.bot || !online(x))));
+  const who = G ? F.actor(G) : -1, mine = G && who === m && !s.seats[m].bot;
+  $('ask').classList.toggle('mine', !!mine);
+  if (!G) {
+    const n = s.seats.filter(Boolean).length;
+    if (!solo && status === 'none') return el.innerHTML = `<h2>Start a family dinner</h2><p>Start a table, send the invite link to your family, and play from your own phones or computers. No account needed.</p><div class="row">${btn({ u: 'table' }, 'Start a table')}${LINK.last() ? btn({ u: 'back' }, 'Return to my last table', 'quiet') : ''}</div>`;
+    let h = '<h2>Who is coming to dinner?</h2>';
+    if (!solo && status === 'connecting') h += '<p>Connecting to the other players…</p>';
+    else if (!solo && !isHost() && !hostHere() && status === 'on') h += owner ? '<p>Setting the table…</p>' : '<p>Waiting for the host to open this page. You can practise alone until then.</p>';
+    else if (solo || status === 'on') h += m < 0 ? '<p>Type your name and pick a seat.</p>' : isHost() ? '' : '<p>You are seated. The host starts the dinner when everyone is ready.</p>';
+    if (isHost()) h += `<p>${n} of 4 seats taken. Computer players fill the rest.</p>` + btn({ u: 'start' }, 'Start dinner');
+    if (isHost() && !solo) h += btn({ u: 'invite' }, copied ? 'Link copied' : 'Invite your family', 'quiet') + `<p class="note" style="overflow-wrap:anywhere;user-select:all">${esc(LINK.link())}</p><p class="note">You are the host. Keep this page open and on screen while everyone plays.</p>`;
+    return el.innerHTML = h;
+  }
+  if (G.over) {
+    const R = [0, 1, 2, 3].map(i => ({ i, ...F.score(G, i) })).sort((a, b) => b.total - a.total), top = R[0].total, low = R[3].total;
+    const W = R.filter(r => r.total === top).map(r => r.i === m ? 'You' : s.chars[r.i]);
+    return el.innerHTML = `<h2>${W.length > 1 ? W.join(' and ') + ' share the win' : W[0] === 'You' ? 'You win' : W[0] + ' wins'}</h2><div class="rank">` + R.map(r => `<div>${ART.face(s.chars[r.i])}<p><strong>${s.chars[r.i]}</strong>, ${esc(s.seats[r.i].name)}${r.total === low && low < top ? ' does the dishes' : ''}<br><span class="note">Fullness ${r.full}. ${r.parts.map(p => `${p[0]} ${p[1] > 0 ? '+' : p[1] < 0 ? '−' : ''}${Math.abs(p[1])}`).join(', ')}</span></p><b>${r.total < 0 ? '−' : ''}${Math.abs(r.total)}</b></div>`).join('') + '</div>' + (isHost() ? btn({ u: 'again' }, 'Play again') : '<p>The host can start another dinner.</p>');
+  }
+  const cn = i => G.ch[i];
+  if (!mine) {
+    const x = s.seats[who], doing = { eat: 'eating', leave: 'deciding whether to leave', serve: 'choosing a dish', second: 'thinking about seconds', talk: 'choosing an action card', react: 'deciding about some food' }[G.step];
+    let h = `<h2>${cn(who)} is ${doing}</h2>`;
+    if (m >= 0 && G.p[m].gone) h += '<p>You have left the table. Nobody can feed you now.</p>';
+    if (!online(x)) h += `<p>${esc(x.name)} is offline. ${isHost() ? 'You can let the computer play for them below.' : 'Waiting for them to come back.'}</p>`;
+    if (!solo && !host && status === 'on' && !hostHere()) h += '<p>The host has closed the page. The game continues when they come back.</p>';
+    return el.innerHTML = h;
+  }
+  if (waiting) return el.innerHTML = '<h2>Sending your move…</h2>';
+  const L = F.legal(G), c = CHAR[G.ch[m]], face = j => ART.face(s.chars[j]) + (j === m ? 'My bowl' : cn(j));
+  let h = '';
+  if (G.step === 'eat') h = '<h2>Your turn: eat something</h2><div class="row">' + L.map(a => a.t === 'eat' ? btn(mv(a), pic(a.d) + esc(label(a.d))) : btn(mv(a), 'Just push it around', 'quiet')).join('') + '</div>';
+  if (G.step === 'leave') h = `<h2>You are full. Leave the table?</h2><p>Leaving is worth 1 point${G.ch[m] === 'Kid' && G.firstOut < 0 ? ', plus 3 for being first' : ''}. You take no more turns and nobody can feed you.</p><div class="row">${btn(mv(L[0]), '大家慢慢吃! Leave')}${btn(mv(L[1]), 'Stay', 'quiet')}</div>`;
+  if (G.step === 'serve') {
+    const turnOnly = L[0].t === 'turn', ok = x => L.some(a => a.s === x);
+    if (ui.s === undefined || !ok(ui.s)) ui.s = ok(0) ? 0 : L[0].s;
+    h = `<h2>Your turn: ${turnOnly ? 'turn the table' : 'serve some food'}</h2>${turnOnly ? '<p>There is nothing you can serve this time.</p>' : '<p>Pick one of the three dishes you can reach.</p>'}<div class="reach">` + [1, 0, -1].map(x => {
+      const k = F.mod(2 * m + G.off + x, 8), d = G.ring[k];
+      return `<button class="${ui.s === x ? 'on' : 'quiet'}" ${ok(x) ? '' : 'disabled'} data-a="${esc(JSON.stringify({ u: 'pick', s: x }))}">${ART.dish(d, G.left[k])}<span>${esc(DISH[d].n)}</span><span>${DISH[d].t} ${DISH[d].f}</span></button>`;
+    }).join('') + '</div>' + (turnOnly ? btn(mv({ t: 'turn', s: ui.s }), 'Leave it like this') : '<p>Whose bowl does it go in?</p><div class="row">' + L.filter(a => a.s === ui.s).map(a => btn(mv(a), face(a.to))).join('') + '</div>');
+  }
+  if (G.step === 'second') { const d = G.ring[F.slot(G, m)]; h = `<h2>A second helping of ${esc(DISH[d].n)}?</h2><div class="row">${btn(mv(L[0]), pic(d) + 'Yes, more')}${btn(mv(L[1]), 'No, thanks', 'quiet')}</div>`; }
+  if (G.step === 'react') { const g = G.pend; h = `<h2>${cn(g.i)} gives you ${esc(DISH[g.d].n)}</h2><p>${DISH[g.d].t}, fullness ${DISH[g.d].f}. You ate ${F.full(G.p[m].belly)} and have ${F.full(G.p[m].bowl)} in your bowl. You are full at ${c.lo}–${c.hi}.</p><div class="row">${btn(mv(L[0]), pic(g.d) + 'Accept it')}${btn(mv(L[1]), "Play “I'm allergic!”", 'quiet')}</div>`; }
+  if (G.step === 'talk') {
+    const P = L.filter(a => a.t === 'play' && a.c === ui.c), has = ui.c && G.p[m].hand.includes(ui.c);
+    h = `<h2>Your turn: ${L.some(a => a.t === 'done') ? 'play one more card?' : 'play or discard a card'}</h2>`;
+    if (!has) h += '<p>Choose a card from your hand below.</p>';
+    else {
+      h += `<p><strong>${esc(CARD[ui.c].n)}</strong> ${esc(CARD[ui.c].d)}</p>`;
+      if (!P.length) h += `<p class="note">You can't play this card right now.</p>`;
+      else if (ui.c === 'more') {
+        const ks = [...new Set(P.map(a => a.k))];
+        h += '<p>Which dish?</p><div class="row">' + ks.map(k => btn({ u: 'pick', k }, pic(G.ring[k]) + esc(label(G.ring[k])), ui.k === k ? 'on' : 'quiet')).join('') + '</div>';
+        if (ks.includes(ui.k)) h += '<p>Whose bowl?</p><div class="row">' + P.filter(a => a.k === ui.k).map(a => btn(mv(a), face(a.to))).join('') + '</div>';
+      } else if (ui.c === 'you') {
+        const ds = [...new Set(P.map(a => a.d))];
+        h += '<p>Which food?</p><div class="row">' + ds.map(d => btn({ u: 'pick', d }, pic(d) + esc(label(d)), ui.d === d ? 'on' : 'quiet')).join('') + '</div>';
+        if (ds.includes(ui.d)) h += '<p>Whose bowl?</p><div class="row">' + P.filter(a => a.d === ui.d).map(a => btn(mv(a), face(a.to))).join('') + '</div>';
+      } else if (ui.c === 'wed') h += '<div class="row">' + P.map(a => btn(mv(a), face(a.to))).join('') + '</div>';
+      else if (ui.c === 'pack') h += '<div class="row">' + P.map(a => btn(mv(a), pic(a.d) + 'Pack ' + esc(label(a.d)))).join('') + '</div>';
+      else if (ui.c === 'spin') {
+        const o = ui.o || 0, st = x => x > 4 ? x - 8 : x < -3 ? x + 8 : x;
+        h += `<div class="row">${btn({ u: 'pick', o: st(o + 1) }, '↺ Turn', 'quiet')}${btn({ u: 'pick', o: st(o - 1) }, 'Turn ↻', 'quiet')}${o ? btn(mv({ t: 'play', c: 'spin', o }), 'Stop it here') : ''}</div>`;
+      } else h += '<div class="row">' + btn(mv(P[0]), 'Play it') + '</div>';
+      if (L.some(a => a.t === 'discard')) h += '<div class="row">' + btn(mv({ t: 'discard', c: ui.c }), 'Discard it instead', 'quiet') + '</div>';
+    }
+    if (L.some(a => a.t === 'done')) h += '<div class="row">' + btn(mv({ t: 'done' }), 'No, I am done', 'quiet') + '</div>';
+  }
+  el.innerHTML = h;
+}
+
+function render() {
+  const s = S(), G = s.G, m = me();
+  const t = G ? G.tok : -1; if (t !== uiTok) { uiTok = t; ui = {}; }
+  const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.a : null;
+  drawAsk(); drawTable(); drawPeople();
+  const showHand = G && !G.over && m >= 0 && !G.p[m].gone;
+  $('hand').hidden = !showHand;
+  if (showHand) {
+    const live = G.step === 'talk' && G.turn === m && !s.seats[m].bot && !waiting;
+    $('hand').innerHTML = `<h2>Your action cards</h2><div class="cards" style="margin-top:10px">` + G.p[m].hand.map(c => `<button class="card ${live && ui.c === c ? 'on' : ''}" ${live ? '' : 'disabled style="opacity:1"'} data-a="${esc(JSON.stringify({ u: 'pick', c }))}"><strong>${esc(CARD[c].n)}</strong><span>${esc(CARD[c].d)}</span></button>`).join('') + '</div>';
+  }
+  $('log').hidden = !G;
+  if (G) $('log').innerHTML = '<h2>At the table</h2><ol>' + G.log.slice().reverse().map(x => `<li>${esc(x)}</li>`).join('') + '</ol>';
+  const w = problem || (!solo && status === 'off' ? 'This browser cannot join the live game. Open the link in an up-to-date Safari or Chrome. You can still practise alone.' : !solo && status === 'on' && downAt && Date.now() - downAt > 8000 ? 'Cannot reach the other players. Check your internet connection. Still trying…' : '');
+  $('warn').hidden = !w; $('warn').textContent = w;
+  $('solo').textContent = solo ? 'Back to the live table' : 'Practise alone';
+  $('stop').hidden = !(G && !G.over && isHost());
+  if (key && document.activeElement === document.body) { const b = [...document.querySelectorAll('[data-a]')].find(x => x.dataset.a === key); if (b) b.focus({ preventScroll: true }); }
+}
+
+function info(i) {
+  const s = S(), G = s.G, c = CHAR[s.chars[i]], q = G.p[i];
+  $('rules').innerHTML = `<div class="man" style="padding:0"><div class="top">${ART.face(s.chars[i])}<h2>${s.chars[i]}</h2></div></div><ul><li>Full at ${c.lo}–${c.hi}</li>${c.love.length ? `<li>Loves ${listing(c.love)}: +1 each, +3 at most</li>` : ''}${c.hate.length ? `<li>Hates ${listing(c.hate)}: −1 each</li>` : ''}<li>${esc(c.power)}</li><li>Own goal: ${esc(c.goal)}</li></ul><h3>Eaten</h3><p>${q.belly.length ? q.belly.map(d => esc(label(d))).join(', ') : 'Nothing yet'}</p><h3>In the bowl</h3><p>${q.bowl.length ? q.bowl.map(d => esc(label(d))).join(', ') : 'Nothing'}</p><p style="margin-top:16px">${btn({ u: 'close' }, 'Close')}</p>`;
+  $('rules').showModal(); $('rules').scrollTop = 0;
+}
+function rules() {
+  $('rules').innerHTML = `<h2>How to play</h2><p style="margin-top:8px">Eat enough to be full, but not stuffed, while your family keeps feeding you.</p>
+<h3>Your turn</h3><ol><li><b>Eat</b> one food from your bowl.</li><li><b>Leave</b>, if your bowl is empty and you are inside your full range.</li><li><b>Turn and serve.</b> Turn the table one dish either way or not at all, then put one food from the dish in front of you in anyone's bowl. A bowl holds 3.</li><li><b>Talk.</b> Play or discard one action card, then draw back up to 3.</li></ol>
+<h3>The end</h3><p>Dinner ends when one person is left at the table, or when a round finishes with food in two dishes or fewer. Food still in your bowl counts as eaten.</p>
+<h3>Scoring</h3><ul><li>Inside your full range: +5</li><li>Hungry or stuffed: −1 for each point outside it, −5 at most</li><li>Food you love: +1 each, +3 at most</li><li>Food you hate: −1 each</li><li>Left before the end: +1</li><li>Holding the bill: +2</li><li>Your character's own goal</li></ul>
+<h3>Characters</h3><ul>${Object.entries(CHAR).map(([n, c]) => `<li><b>${n}</b>, full at ${c.lo}–${c.hi}.${c.love.length ? ' Loves ' + listing(c.love) + '.' : ''}${c.hate.length ? ' Hates ' + listing(c.hate) + '.' : ''} ${esc(c.power)} Goal: ${esc(c.goal)}</li>`).join('')}</ul>
+<h3>Action cards</h3><ul>${Object.values(CARD).map(c => `<li><b>${esc(c.n)}</b> (${c.k}) ${esc(c.d)}</li>`).join('')}</ul>${btn({ u: 'close' }, 'Close')}`;
+  $('rules').showModal(); $('rules').scrollTop = 0;
+}
+
+const botSeat = () => ({ pid: '', name: 'Computer', bot: true });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = JSON.parse(b.dataset.a), s = S();
+  problem = '';
+  if (a.u === 'close') return $('rules').close();
+  if (a.u === 'info') return info(a.i);
+  if (a.u === 'pick') { const { u, ...x } = a; if (x.c) ui = x; else Object.assign(ui, x); return render(); }
+  if (a.u === 'sit') { if (!myName()) { problem = 'Type your name first, then pick a seat.'; render(); $('name').focus(); return; } return send({ u: 'sit', seat: a.seat, name: myName() }); }
+  if (a.u === 'up') return send({ u: 'up' });
+  if (a.u === 'move') return send({ u: 'move', tok: s.G.tok, a: a.a });
+  if (a.u === 'table') { LINK.create(); opened = Date.now(); return connect(); }
+  if (a.u === 'back') { LINK.resume(); opened = Date.now(); return connect(); }
+  if (!isHost()) return;
+  if (a.u === 'invite') {
+    const url = LINK.link(), touch = matchMedia('(pointer:coarse)').matches;
+    const done = () => { copied = true; render(); setTimeout(() => { copied = false; render(); }, 3000); };
+    if (touch && navigator.share) navigator.share({ title: 'Family Dinner Wars', url }).catch(() => {});
+    else navigator.clipboard.writeText(url).then(done, () => { problem = 'Copy the link shown below the button.'; render(); });
+    return;
+  }
+  if (a.u === 'bot') s.seats[a.seat] = botSeat();
+  if (a.u === 'kick') s.seats[a.seat] = null;
+  if (a.u === 'auto' && s.seats[a.seat]) s.seats[a.seat].bot = true;
+  if (a.u === 'start' && !s.G) { s.seats = s.seats.map(x => x || botSeat()); s.G = F.start(s.chars); }
+  if (a.u === 'again') s.G = null;
+  commit(s);
+});
+document.addEventListener('change', e => { if (e.target.id === 'char') send({ u: 'char', ch: e.target.value }); });
+$('name').addEventListener('input', () => { store.set('fdw-name', $('name').value); if (room) room.presence({ name: myName() }).catch(() => {}); });
+$('rulesBtn').onclick = rules;
+$('solo').onclick = () => {
+  problem = '';
+  if (solo) solo = null; else { solo = blank(); solo.seats = [{ pid, name: myName() || 'You', bot: false }, botSeat(), botSeat(), botSeat()]; }
+  run(); render();
+};
+let sure = 0;
+// Keeps a phone from going to sleep during dinner, where the browser allows it.
+let lock = null;
+async function awake() { try { if (S().G && !S().G.over && !document.hidden && !(lock && !lock.released)) lock = await navigator.wakeLock.request('screen'); } catch {} }
+document.addEventListener('click', awake); document.addEventListener('visibilitychange', awake);
+$('stop').onclick = () => {
+  if (Date.now() - sure > 4000) { sure = Date.now(); $('stop').textContent = 'Tap again to end'; setTimeout(() => $('stop').textContent = 'End dinner', 4000); return; }
+  sure = 0; $('stop').textContent = 'End dinner'; const s = S(); s.G = null; commit(s);
+};
+render(); connect();
+}
+</script>
+</body>
+</html>
