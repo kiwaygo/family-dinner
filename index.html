@@ -174,11 +174,11 @@ dialog h3{font-size:19px;margin-top:12px}
   </div>
 </main>
 <dialog id="rules"></dialog>
-<script src="mqtt.min.js?v=6"></script>
-<script src="net.js?v=6"></script>
-<script src="game.js?v=6"></script>
-<script src="art.js?v=6"></script>
-<script src="tutorial.js?v=6"></script>
+<script src="mqtt.min.js?v=7"></script>
+<script src="net.js?v=7"></script>
+<script src="game.js?v=7"></script>
+<script src="art.js?v=7"></script>
+<script src="tutorial.js?v=7"></script>
 <script>
 {
 const $ = id => document.getElementById(id), F = window.FDW, { DISH, CHAR, CARD } = F;
@@ -517,8 +517,9 @@ function drawAsk() {
   if (beat && !beat.me) return el.innerHTML = '';
   const L = F.legal(G).filter(a => !beat || beat.me(a, G)), c = CHAR[G.ch[m]], face = j => ART.face(s.chars[j]) + (j === m ? 'My bowl' : cn(j));
   let h = '';
+  const pick2 = (t, x, cls) => L.some(a => a.t === t) ? btn(mv({ t }), x, cls) : `<button class="${cls || ''}" disabled>${x}</button>`;   // by name, as the tutorial allows only some moves
   if (G.step === 'eat') h = '<h2>Your turn: eat something</h2><div class="row">' + L.map(a => a.t === 'eat' ? btn(mv(a), pic(a.d) + esc(label(a.d))) : btn(mv(a), 'Just push it around', 'quiet')).join('') + '</div>';
-  if (G.step === 'leave') h = `<h2>You are full. Leave the table?</h2><p>Leaving is worth 1 point${G.ch[m] === 'Kid' && G.firstOut < 0 ? ', plus 3 for being first' : ''}. You take no more turns and nobody can feed you.</p><div class="row">${btn(mv(L[0]), '大家慢慢吃! Leave')}${btn(mv(L[1]), 'Stay', 'quiet')}</div>`;
+  if (G.step === 'leave') h = `<h2>You are full. Leave the table?</h2><p>Leaving is worth 1 point${G.ch[m] === 'Kid' && G.firstOut < 0 ? ', plus 3 for being first' : ''}. You take no more turns and nobody can feed you.</p><div class="row">${pick2('leave', '大家慢慢吃! Leave')}${pick2('stay', 'Stay', 'quiet')}</div>`;
   const give = A => A.forEach(a => aim.man[a.to] = mv(a));
   if (G.step === 'serve') {
     const turnOnly = L[0].t === 'turn', ok = x => L.some(a => a.s === x), at = x => F.mod(2 * m + G.off + x, 8);
@@ -530,8 +531,8 @@ function drawAsk() {
       return `<button class="${ui.s === x ? 'on' : 'quiet'}" ${ok(x) ? '' : 'disabled'} data-a="${esc(JSON.stringify({ u: 'pick', s: x }))}">${esc(DISH[d].n)}<small>${DISH[d].t} ${DISH[d].f}</small></button>`;
     }).join('') + '</div>' + (turnOnly ? btn(mv({ t: 'turn', s: ui.s }), ui.s ? 'Turn it like this' : 'Leave it as it is') : '');
   }
-  if (G.step === 'second') { const d = G.ring[F.slot(G, m)]; h = `<h2>A second helping of ${esc(DISH[d].n)}?</h2><div class="row">${btn(mv(L[0]), pic(d) + 'Yes, more')}${btn(mv(L[1]), 'No, thanks', 'quiet')}</div>`; }
-  if (G.step === 'react') { const g = G.pend; h = `<h2>${cn(g.i)} gives you ${esc(DISH[g.d].n)}</h2><p>${DISH[g.d].t}, fullness ${DISH[g.d].f}. You ate ${F.full(G.p[m].belly)} and have ${F.full(G.p[m].bowl)} in your bowl. You are full at ${c.lo}–${c.hi}.</p><div class="row">${btn(mv(L[0]), pic(g.d) + 'Accept it')}${btn(mv(L[1]), ART.act('no') + esc(CARD.no.n), 'quiet')}</div>`; }
+  if (G.step === 'second') { const d = G.ring[F.slot(G, m)]; h = `<h2>A second helping of ${esc(DISH[d].n)}?</h2><div class="row">${pick2('again', pic(d) + 'Yes, more')}${pick2('enough', 'No, thanks', 'quiet')}</div>`; }
+  if (G.step === 'react') { const g = G.pend; h = `<h2>${cn(g.i)} gives you ${esc(DISH[g.d].n)}</h2><p>${DISH[g.d].t}, fullness ${DISH[g.d].f}. You ate ${F.full(G.p[m].belly)} and have ${F.full(G.p[m].bowl)} in your bowl. You are full at ${c.lo}–${c.hi}.</p><div class="row">${pick2('accept', pic(g.d) + 'Accept it')}${pick2('refuse', ART.act('no') + esc(CARD.no.n), 'quiet')}</div>`; }
   if (G.step === 'talk') {
     const P = L.filter(a => a.t === 'play' && a.c === ui.c), has = ui.c && G.p[m].hand.includes(ui.c);
     const tap = t => `<p><strong>${t}</strong></p>`, drop = L.some(a => a.t === 'discard') ? btn(mv({ t: 'discard', c: ui.c }), 'Discard it', 'quiet') : '';
