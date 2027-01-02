@@ -28,7 +28,7 @@ header{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 
 header h1{font-size:28px;flex:1 1 200px}
 header button{background:var(--deep);color:#fff;box-shadow:none}
 main{display:grid;gap:16px;padding:0 16px 32px;max-width:1240px;margin:auto}
-#table{position:relative;width:min(100%,560px);aspect-ratio:1;margin:auto;container-type:inline-size}
+#table{position:relative;width:min(100%,560px);aspect-ratio:1;margin:0 auto;container-type:inline-size}
 .wood{position:absolute;inset:7%;border-radius:50%;background:var(--cloth);box-shadow:0 0 0 1.6cqw #c98a10,0 3cqw 0 1.6cqw #5c070d}
 #turn{position:absolute;inset:19%;border-radius:50%;background:radial-gradient(circle,#d9ecec 0 18%,#b9dcdd 19% 100%);box-shadow:inset 0 0 0 .8cqw #fff,0 1cqw 0 #8bb3b5;transform:rotate(var(--r,0deg));transition:transform .7s ease}
 .dish{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;margin:-13%;transform:rotate(var(--a)) translateY(-137%) rotate(calc(-1*var(--a) - var(--r,0deg)));transition:transform .7s ease}
@@ -38,17 +38,30 @@ main{display:grid;gap:16px;padding:0 16px 32px;max-width:1240px;margin:auto}
 .seat{position:absolute;width:19%;text-align:center;translate:-50% -50%}
 .seat .face{display:block;width:100%;border-radius:50%;box-shadow:0 0 0 .8cqw #fff}
 .seat.now .face{box-shadow:0 0 0 1.3cqw var(--gold)}
-.seat.out{opacity:.45}
+.seat.out{opacity:.45}.game .seat.out{opacity:1}.game .seat.out .fb{opacity:.4}
 .seat span{display:block;width:max-content;max-width:150%;margin:-1.6cqw 0 0 50%;translate:-50%;position:relative;background:#fff;border-radius:8px;padding:0 7px;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button.dish,button.dish:active{min-height:0;padding:0;background:none;box-shadow:none;border-radius:50%;transform:rotate(var(--a)) translateY(-137%) rotate(calc(-1*var(--a) - var(--r,0deg)))}
-button.seat,button.seat:active{min-height:0;padding:0;background:none;box-shadow:none;border-radius:0;transform:none}
+button.fb,button.fb:active{display:block;position:relative;width:100%;min-height:0;padding:0;background:none;box-shadow:none;border-radius:50%;transform:none;text-align:center}
+.game .seat{width:21.5%}.game .fb{padding:11%}
+.game .seat .face{position:relative;box-shadow:none}
+.ring{position:absolute;inset:0;width:100%;height:100%}
+.ring *{fill:none;stroke-linecap:round}
+.ring .pad{fill:#fff;stroke:none}.now .ring .pad{fill:var(--gold)}
+.ring .way{stroke:#e0cba9;stroke-width:9}.ring .ok{stroke:#43a047;stroke-width:9;stroke-linecap:butt}
+.ring .soon{stroke:#33100d66;stroke-width:5}.ring .ate{stroke:var(--ink);stroke-width:5}.stuffed .ring .ate{stroke:#d3141d}
+button.tag,button.tag:active{position:relative;display:block;width:max-content;min-width:72px;max-width:27cqw;min-height:0;margin:-5cqw 0 0 50%;translate:-50%;transform:none;padding:3px 9px 4px;border-radius:11px;background:#fff;box-shadow:0 1px 4px #3b050866;text-align:center;font-size:13px;line-height:1.15}
+.tag::before{content:'';position:absolute;inset:-4px -6px -8px}
+.tag em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag::after{content:'i';position:absolute;right:-7px;top:-7px;width:17px;height:17px;border-radius:50%;background:#1c5fa8;color:#fff;font:800 12px/17px Georgia,serif;text-align:center}
+.full .tag{background:#c9ebbd}.stuffed .tag{background:#ffd0c9}
+.now .tag{outline:3px solid var(--gold)}
+.p1 button.tag{margin-left:0;translate:0}.p3 button.tag{margin-left:100%;translate:-100%}
 .dish>svg{border-radius:50%;transition:opacity .2s}
 .aimd .dish:not(.go):not(.on)>*{opacity:.35}
 .dish.go>svg{box-shadow:0 0 0 1.1cqw var(--gold);animation:tap 1.1s ease-in-out infinite}
 .dish.on>svg{box-shadow:0 0 0 1.5cqw var(--red);animation:none}
-.aimm .seat:not(.go){opacity:.4}
-.aimm .seat .face{box-shadow:0 0 0 .8cqw #fff}
-.aimm .seat.go .face{box-shadow:0 0 0 1.6cqw var(--gold);animation:tap 1.1s ease-in-out infinite}
+.aimm .seat:not(.go) .fb{opacity:.35}
+.aimm .seat.go .fb{animation:tap 1.1s ease-in-out infinite}.aimm .seat .pad{fill:#fff}.aimm .seat.go .pad,.free.go .pad{fill:var(--gold)}.aimm .tag{outline:0}
 .seat.free.go .face{opacity:1;box-shadow:0 0 0 1.4cqw var(--gold);animation:tap 1.1s ease-in-out infinite}.seat.free.go{opacity:1}.seat.free.go .face>*:not(:first-child){opacity:.55}
 .seat.sel .face{box-shadow:0 0 0 1.4cqw var(--gold)}
 .faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
@@ -68,9 +81,9 @@ header .new{background:var(--gold);color:var(--ink)}
 #bowls{position:absolute;inset:0;pointer-events:none}
 .bowl{position:absolute;width:13.5%;translate:-50% -50%}
 .bowl svg{display:block;width:100%}
-.seat .mark{position:absolute;right:-6%;top:-6%;width:44%;height:44%;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;padding:3%}
-.seat .mark.two{right:auto;left:-6%}
-.seat .blush{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;border-radius:50%;background:#e0112b66}
+.seat .mark{position:absolute;right:-4%;top:-4%;width:36%;height:36%;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;padding:3%}
+.seat .mark.two{right:auto;left:-4%}
+.seat .blush{position:absolute;left:11%;top:11%;width:78%;aspect-ratio:1;border-radius:50%;background:#e0112b66}
 .seat.chomp .face{animation:chomp .28s ease 3}
 @keyframes chomp{50%{transform:scale(1.07,.92)}}
 #say{position:absolute;inset:0;pointer-events:none;z-index:3}
@@ -81,9 +94,10 @@ header .new{background:var(--gold);color:var(--ink)}
 .s0{left:0;bottom:0;transform-origin:100% 75%}.s0::after{left:calc(100% - 3px);bottom:16px;border-left-color:#fff}
 .s1{left:0;bottom:62%;transform-origin:25% 100%}.s1::after{top:calc(100% - 3px);left:20px;border-top-color:#fff}
 .s2{left:61%;top:0;transform-origin:0 25%}.s2::after{right:calc(100% - 3px);top:16px;border-right-color:#fff}
-.s3{right:0;top:74%;transform-origin:75% 0}.s3::after{bottom:calc(100% - 3px);right:20px;border-bottom-color:#fff}
+.s3{right:0;bottom:62%;transform-origin:75% 100%}.s3::after{top:calc(100% - 3px);right:20px;border-top-color:#fff}
 .fly{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%;z-index:2;pointer-events:none}
 .fly svg{display:block;width:100%}
+.game #table{margin-bottom:10px}
 #coach{background:var(--gold);display:grid;gap:10px}
 #coach p{font-weight:700;font-size:17px;line-height:1.4}
 #coach button{background:var(--ink);color:#fff;box-shadow:none}
@@ -105,9 +119,7 @@ section h2{font-size:22px}
 .card{background:#fff;border-radius:12px;padding:10px;font-size:13px;line-height:1.3;box-shadow:inset 0 0 0 2px #e3c9ab;display:flex;flex-direction:column;gap:6px;align-items:start;justify-content:start}
 .card strong{font:400 16px/1.1 'Lilita One',system-ui;color:var(--red)}
 .card.on{background:#ffe9a8;color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold)}
-#people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:none;padding:0}
 .man{background:var(--cloth);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start}
-.man.now{box-shadow:0 0 0 4px var(--gold)}
 .man .top{display:flex;gap:10px;align-items:center}
 .man .face{width:46px;flex:none}
 .man h3{font-size:18px;overflow-wrap:anywhere}
@@ -115,10 +127,6 @@ section h2{font-size:22px}
 .bar{position:relative;height:14px;border-radius:7px;background:#ecd9bf;overflow:hidden}
 .bar i{position:absolute;inset-block:0;background:#8ecb7a}
 .bar u{position:absolute;inset-block:3px;left:0;border-radius:0 5px 5px 0;background:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:4px;min-height:30px;align-items:center;font-size:13px}
-.chips svg{width:30px;height:30px}
-.man button{font-size:14px;width:100%;text-align:center}
-.man select{width:100%;min-height:44px;border-radius:12px;border:2px solid #e3c9ab;background:#fff;font-size:16px;padding:0 8px}
 #log{background:var(--deep);color:#fff;border-radius:18px;padding:0 16px}#log summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}#log summary::before{content:'+';margin-inline-end:10px;font-size:20px}#log[open] summary::before{content:'−'}
 #log ol{list-style:none;margin:0 0 12px;padding:0;max-height:220px;overflow:auto;font-size:15px}
 #log li{padding:3px 0}#log li:first-child{font-weight:800}
@@ -132,15 +140,15 @@ dialog{border:0;border-radius:18px;padding:20px;max-width:640px;width:calc(100% 
 dialog::backdrop{background:#3b0508cc}
 dialog ul,dialog ol{padding-inline-start:20px;margin:8px 0 16px}dialog li{margin:4px 0}
 dialog h3{font-size:19px;margin-top:12px}
-dialog .bar{display:none}
+.foods{gap:4px 12px}.foods span{display:inline-flex;align-items:center;gap:5px;font-size:15px}.foods svg{width:30px}
 @media(max-width:600px){header h1{flex-basis:100%}
 .game header{padding:8px 12px;gap:8px;flex-wrap:nowrap}.game header h1{flex:1 1 0;font-size:20px;line-height:1}.game header button{flex:none;padding:6px 11px;font-size:14px}
 .game.solo header h1{position:absolute;width:1px;height:1px;overflow:hidden}
-.game main{gap:12px;padding-inline:12px}.game #right,.game #left{gap:12px}.game section:not(#people){padding:12px 14px}.game section h2{font-size:19px}.game #coach p{font-size:16px;line-height:1.35}.game #askBody{gap:8px!important}
+.game main{gap:12px;padding-inline:12px}.game #right,.game #left{gap:12px}.game section{padding:12px 14px}.game section h2{font-size:19px}.game #coach p{font-size:16px;line-height:1.35}.game #askBody{gap:8px!important}
 .game .card{min-height:56px;padding:8px}.game .card span{display:none}.game .card strong{font-size:15px}.game #hand h2{font-size:15px}.game .cards{margin-top:6px!important}}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#left{position:sticky;top:12px}#table{width:min(100%,82dvh,560px)}}
 #left,#right{display:grid;gap:16px}
-@media(prefers-reduced-motion:reduce){#turn,.dish,.say{transition:none}.seat.chomp .face,.dish.go>svg,.aimm .seat.go .face{animation:none}}
+@media(prefers-reduced-motion:reduce){#turn,.dish,.say{transition:none}.seat.chomp .face,.dish.go>svg,.aimm .seat.go .fb{animation:none}}
 </style>
 </head>
 <body>
@@ -154,17 +162,16 @@ dialog .bar{display:none}
     <section id="coach" aria-live="polite" hidden></section>
     <section id="ask"><div id="join"><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="off"></div><div id="askBody" style="display:grid;gap:12px"></div></section>
     <section id="hand" hidden></section>
-    <section id="people"></section>
     <section id="go" hidden></section>
     <details id="log" hidden><summary>What happened so far</summary><ol></ol></details>
   </div>
 </main>
 <dialog id="rules"></dialog>
-<script src="mqtt.min.js?v=4"></script>
-<script src="net.js?v=4"></script>
-<script src="game.js?v=4"></script>
-<script src="art.js?v=4"></script>
-<script src="tutorial.js?v=4"></script>
+<script src="mqtt.min.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="game.js?v=5"></script>
+<script src="art.js?v=5"></script>
+<script src="tutorial.js?v=5"></script>
 <script>
 {
 const $ = id => document.getElementById(id), F = window.FDW, { DISH, CHAR, CARD } = F;
@@ -309,7 +316,7 @@ const label = d => `${DISH[d].n} (${DISH[d].f})`;
 const pic = d => ART.dish(d, 1);
 
 /* ---------- acting it out at the table ---------- */
-const SEAT = [[50, 92], [9, 50], [50, 8], [91, 50]], BOWL = [[67, 88], [12, 67], [33, 12], [88, 33]];   // by place, in % of the table: me, left, top, right
+const SEAT = [[50, 92], [10, 50], [50, 7], [90, 50]], BOWL = [[73, 80], [21, 74], [27, 20], [79, 26]];   // by place, in % of the table: me, left, top, right
 const MARK = {
   phone: '<svg class="mark" viewBox="0 0 24 24" role="img" aria-label="On the phone"><rect x="7" y="2" width="10" height="20" rx="2.5" fill="#2a1712"/><rect x="8.6" y="5" width="6.8" height="12.5" fill="#8fd3e8"/></svg>',
   bill: '<svg class="mark two" viewBox="0 0 24 24" role="img" aria-label="Has the bill"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z" fill="#ffe9a8" stroke="#a3161c"/><path d="M8 7h8M8 11h8M8 15h5" stroke="#a3161c" stroke-width="1.6"/></svg>',
@@ -372,11 +379,20 @@ function drawCoach() {
   $('ask').hidden = !!b && !b.me; if (!b) return;
   if (b.end) {
     const r = F.score(solo.G, 0);
-    el.innerHTML = `<h2>You left first, and you are full</h2><p>At the end, points are counted like this: ${r.parts.map(p => `${p[0].toLowerCase()} ${p[1] > 0 ? '+' : '−'}${Math.abs(p[1])}`).join(', ')}. You would score ${r.total}.</p><p>Being hungry or stuffed loses a point for every step outside the green. Dinner ends when one person is left, or when only two dishes still have food after a round.</p><p>Each character has their own range, tastes, power and goal. Tap a player at the table to see them.</p><div class="row">${btn({ u: 'practise' }, 'Practise a full dinner')}${btn({ u: 'quit' }, LINK.hasTable() ? 'Back to the live table' : 'Done', 'quiet')}</div>`;
+    el.innerHTML = `<h2>You left first, and you are full</h2><p>At the end, points are counted like this: ${r.parts.map(p => `${p[0].toLowerCase()} ${p[1] > 0 ? '+' : '−'}${Math.abs(p[1])}`).join(', ')}. You would score ${r.total}.</p><p>Being hungry or stuffed loses a point for every step outside the green. Dinner ends when one person is left, or when only two dishes still have food after a round.</p><p>Each character has their own range, tastes, power and goal. Tap the name under a face to see them.</p><div class="row">${btn({ u: 'practise' }, 'Practise a full dinner')}${btn({ u: 'quit' }, LINK.hasTable() ? 'Back to the live table' : 'Done', 'quiet')}</div>`;
     return;
   }
   const n = LESSON.steps.slice(0, solo.tut + 1).filter(x => x.next || x.me).length;
-  el.innerHTML = `<small><strong>Tutorial, step ${Math.max(1, n)} of ${LESSON.count}</strong></small><p>${esc(b.say)}</p>${b.bar ? `<div><div class="bar" style="background:#fff"><i style="left:37.5%;width:20.6%"></i><u style="width:${F.full(solo.G.p[0].belly) / 16 * 100}%"></u></div><small><strong>You ate ${F.full(solo.G.p[0].belly)}. Full at 6–9</strong></small></div>` : ''}${b.next ? `<div class="row">${btn({ u: 'next' }, 'Next')}</div>` : ''}`;
+  el.innerHTML = `<small><strong>Tutorial, step ${Math.max(1, n)} of ${LESSON.count}</strong></small><p>${esc(b.say)}</p>${b.next ? `<div class="row">${btn({ u: 'next' }, 'Next')}</div>` : ''}`;
+}
+
+// Fullness as a dial around the face: green where this character is full, dark for what they ate, pale for what waits in the bowl.
+function gauge(ate, more, c) {
+  const arc = (a, b, k) => {
+    const p = v => { const t = (225 + 270 * Math.min(16, v) / 16) * Math.PI / 180; return (50 + 43.5 * Math.sin(t)).toFixed(1) + ' ' + (50 - 43.5 * Math.cos(t)).toFixed(1); };
+    return b > a ? `<path class="${k}" d="M${p(a)}A43.5 43.5 0 ${(Math.min(16, b) - a) * 270 / 16 > 180 ? 1 : 0} 1 ${p(b)}"/>` : '';
+  };
+  return `<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="pad" cx="50" cy="50" r="50"/>${arc(0, 16, 'way')}${arc(c.lo - .3, c.hi + .3, 'ok')}${arc(0, ate + more, 'soon')}${arc(0, ate, 'ate')}</svg>`;
 }
 
 function drawTable() {
@@ -393,37 +409,38 @@ function drawTable() {
   const who = G ? F.actor(G) : -1;
   $('seats').innerHTML = [0, 1, 2, 3].map(r => {
     const i = (m + r) % 4, [x, y] = SEAT[r], p = s.seats[i];
-    const act = aim.man[i] || (hasM ? { u: 'no', i } : G ? { u: 'info', i } : { u: 'seat', i });
-    const open = !G && me() < 0 && canSit() && (!p || p.bot || !online(p)), sel = !G && me() >= 0 && i === chosen();
-    return `<button class="seat ${aim.man[i] ? 'go' : ''} ${open ? 'free go' : ''} ${sel ? 'sel' : ''} ${i === who ? 'now' : ''} ${G ? (G.p[i].gone ? 'out' : '') : p ? '' : 'out'}" data-a="${esc(JSON.stringify(act))}" style="left:${x}%;top:${y}%">${ART.face(s.chars[i])}${G && !G.p[i].gone ? (G.p[i].skip ? '<i class="blush"></i>' : '') + (G.p[i].phone ? MARK.phone : '') + (G.bill === i ? MARK.bill : '') : ''}<span>${i === me() ? 'You' : esc(p ? (p.bot && !p.pid ? (G ? s.chars[i] : 'Computer') : p.name + (G || online(p) ? '' : ' (offline)')) : open ? 'Sit here' : 'Empty')}</span></button>`;
+    const act = aim.man[i] || (hasM ? { u: 'no', i } : G && !(me() < 0 && !G.over && !G.p[i].gone && canSit() && (p.bot || !online(p))) ? { u: 'info', i } : G ? { u: 'sit', seat: i } : { u: 'seat', i });
+    const open = !(G && (G.over || G.p[i].gone)) && me() < 0 && canSit() && (!p || p.bot || !online(p)), sel = !G && me() >= 0 && i === chosen();
+    const cls = ['seat', 'p' + r, aim.man[i] && 'go', open && 'free go', sel && 'sel', i === who && 'now', (G ? G.p[i].gone : !p) && 'out'], go = ` data-a="${esc(JSON.stringify(act))}"`, pos = `style="left:${x}%;top:${y}%"`;
+    const nick = i === me() ? 'You' : esc(p ? (p.bot && !p.pid ? (G ? s.chars[i] : 'Computer') : p.name + (G || online(p) ? '' : ' (offline)')) : open ? 'Sit here' : 'Empty');
+    if (!G) return `<div class="${cls.filter(Boolean).join(' ')}" ${pos}><button class="fb"${go}>${ART.face(s.chars[i])}<span>${nick}</span></button></div>`;
+    const q = G.p[i], c = CHAR[s.chars[i]], ate = F.full(q.belly);
+    cls.push(ate > c.hi ? 'stuffed' : ate >= c.lo && 'full');
+    return `<div class="${cls.filter(Boolean).join(' ')}" ${pos}><button class="fb"${go} aria-label="${esc(s.chars[i])}">${gauge(ate, F.full(q.bowl), c)}${ART.face(s.chars[i])}${q.gone ? '' : (q.skip ? '<i class="blush"></i>' : '') + (q.phone ? MARK.phone : '')}${G.bill === i ? MARK.bill : ''}</button>` +
+      `<button class="tag" data-a="${esc(JSON.stringify({ u: 'info', i }))}" aria-label="${esc(`${s.chars[i]}: ate ${ate}, full at ${c.lo} to ${c.hi}. Details`)}"><em>${open ? 'Sit here' : nick}</em><em>${q.gone ? 'Left' : p && !online(p) ? 'Offline' : `${ate} / ${c.lo}–${c.hi}`}</em></button></div>`;
   }).join('');
   $('bowls').innerHTML = G ? [0, 1, 2, 3].filter(r => !G.p[(m + r) % 4].gone).map(r => { const [x, y] = BOWL[r]; return `<div class="bowl" style="left:${x}%;top:${y}%">${ART.bowl(G.p[(m + r) % 4].bowl)}</div>`; }).join('') : '';
   $('mid').textContent = peek || (G ? (G.over ? 'Dinner is over' : `Round ${G.round}`) : '合菜');
 }
 
-function drawPeople() {
-  const s = S(), G = s.G, m = me(), start = Math.max(0, m), who = G ? F.actor(G) : -1;
-  $('people').hidden = !G; if (!G) return;
-  $('people').innerHTML = [0, 1, 2, 3].map(r => {
-    const i = (start + r) % 4, x = s.seats[i], ch = s.chars[i], c = CHAR[ch], on = x && online(x);
-    const can = canSit();
-    let h = `<div class="man ${i === who ? 'now' : ''}"><div class="top">${ART.face(ch)}<div><h3>${esc(ch)}</h3><small>${x ? esc(x.name) + (i === m ? ' (you)' : '') + (x.bot && x.pid ? ' (computer)' : '') + (on ? '' : ' · offline') : 'Empty seat'}</small></div></div>`;
-    if (G) {
-      const q = G.p[i], t = F.full(q.belly), more = F.full(q.bowl);
-      const tags = [q.gone && 'Left the table', q.phone && 'On the phone', q.skip && 'Embarrassed', G.bill === i && 'Has the bill'].filter(Boolean).join(' · ');
-      h += `<div><div class="bar"><i style="left:${c.lo / 16 * 100}%;width:${(c.hi - c.lo + .3) / 16 * 100}%"></i><u style="width:${Math.min(100, t / 16 * 100)}%"></u></div><small>Ate ${t}${more ? `, ${more} more in bowl` : ''}. Full at ${c.lo}–${c.hi}</small></div>`;
-      h += `<div class="chips">${q.bowl.length ? q.bowl.map(d => `<span title="${esc(label(d))}" role="img" aria-label="${esc(label(d))}">${pic(d)}</span>`).join('') : '<small>Empty bowl</small>'}</div>`;
-      if (tags) h += `<small>${tags}</small>`;
-      h += btn({ u: 'info', i }, 'Details', 'quiet');
-      if (!G.over && !q.gone) {
-        if (x.bot && x.pid === pid && m === i) h += btn({ u: 'sit', seat: i }, 'Take my seat back');
-        else if (m < 0 && !solo && can && (x.bot || !on)) h += btn({ u: 'sit', seat: i }, 'Sit here');
-        if (isHost() && !on) h += btn({ u: 'auto', seat: i }, 'Let the computer play');
-      }
-    }
-    return h + '</div>';
-  }).join('');
+// Everything about one player, opened from the button under their face. Stays up to date while open.
+let about = -1;
+function drawInfo() {
+  const s = S(), G = s.G, i = about, x = s.seats[i], ch = s.chars[i], c = CHAR[ch], q = G.p[i], m = me(), on = online(x), ate = F.full(q.belly), more = F.full(q.bowl);
+  const tags = [q.gone && 'left the table', q.phone && 'on the phone', q.skip && 'embarrassed', G.bill === i && 'has the bill', !on && 'offline'].filter(Boolean).join(', ');
+  const foods = L => L.length ? `<div class="row foods">${L.map(d => `<span>${pic(d)}${esc(label(d))}</span>`).join('')}</div>` : '<p>Nothing</p>';
+  let b = '';
+  if (!G.over && !q.gone) {
+    if (x.bot && x.pid === pid && m === i) b += btn({ u: 'sit', seat: i }, 'Take my seat back');
+    else if (m < 0 && !solo && canSit() && (x.bot || !on)) b += btn({ u: 'sit', seat: i }, 'Sit here');
+    if (isHost() && !on) b += btn({ u: 'auto', seat: i }, 'Let the computer play');
+  }
+  $('rules').innerHTML = `<div class="man" style="padding:0"><div class="top">${ART.face(ch)}<div><h2>${ch}</h2><small>${esc(x.bot && !x.pid ? 'Computer' : x.name)}${i === m ? ' (you)' : ''}${x.bot && x.pid ? ', computer playing' : ''}${tags ? ' · ' + tags : ''}</small></div></div></div>
+<div style="margin-top:12px"><div class="bar"><i style="left:${c.lo / 16 * 100}%;width:${(c.hi - c.lo + .3) / 16 * 100}%"></i><u style="width:${Math.min(100, ate / 16 * 100)}%"></u></div><p><strong>Ate ${ate}${more ? `, ${more} more in the bowl` : ''}. Full at ${c.lo}–${c.hi}.</strong></p></div>
+<h3>In the bowl</h3>${foods(q.bowl)}<h3>Eaten</h3>${foods(q.belly)}
+<h3>Character</h3><ul>${c.love.length ? `<li>Loves ${listing(c.love)}: +1 each, +3 at most</li>` : ''}${c.hate.length ? `<li>Hates ${listing(c.hate)}: −1 each</li>` : ''}<li>${esc(c.power)}</li><li>Own goal: ${esc(c.goal)}</li></ul><div class="row">${b}${btn({ u: 'close' }, 'Close', b ? 'quiet' : '')}</div>`;
 }
+function info(i) { about = i; drawInfo(); $('rules').showModal(); $('rules').scrollTop = 0; }
 
 // The seat picked on the table: whose it is, which character, and what can be done with it.
 function drawSeat(i) {
@@ -479,7 +496,9 @@ function drawAsk() {
     const x = s.seats[who], doing = { eat: 'eating', leave: 'deciding whether to leave', serve: 'choosing a dish', second: 'thinking about seconds', talk: 'choosing an action card', react: 'deciding about some food' }[G.step];
     let h = `<h2>${cn(who)} is ${doing}</h2>`;
     if (m >= 0 && G.p[m].gone) h += '<p>You have left the table. Nobody can feed you now.</p>';
-    if (!online(x)) h += `<p>${esc(x.name)} is offline. ${isHost() ? 'You can let the computer play for them below.' : 'Waiting for them to come back.'}</p>`;
+    if (!online(x)) h += `<p>${esc(x.name)} is offline. ${isHost() ? 'The computer can play for them until they come back.' : 'Waiting for them to come back.'}</p>${isHost() ? btn({ u: 'auto', seat: who }, 'Let the computer play') : ''}`;
+    if (m >= 0 && s.seats[m].bot && !G.p[m].gone) h += '<p>The computer is playing for you.</p>' + btn({ u: 'sit', seat: m }, 'Take my seat back');
+    if (m < 0 && canSit() && s.seats.some((x, i) => !G.p[i].gone && (x.bot || !online(x)))) h += '<p>Type your name and tap a glowing seat to join in.</p>';
     if (!solo && !host && status === 'on' && !hostHere()) h += '<p>The host has closed the page. The game continues when they come back.</p>';
     return el.innerHTML = h;
   }
@@ -540,7 +559,7 @@ function render() {
   const t = G ? G.tok : -1; if (t !== uiTok) { uiTok = t; ui = {}; if (G && !G.over && F.actor(G) === m) setTimeout(up); }
   document.body.classList.toggle('game', !!G && !G.over); document.body.classList.toggle('solo', !!solo);
   const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.a : null;
-  drawAsk(); drawGo(); drawTable(); drawPeople();
+  drawAsk(); drawGo(); drawTable();
   const showHand = G && !G.over && m >= 0 && !G.p[m].gone;
   $('hand').hidden = !showHand;
   if (showHand) {
@@ -549,6 +568,7 @@ function render() {
   }
   $('log').hidden = !G;
   if (G) { $('log').lastElementChild.innerHTML = G.log.slice().reverse().map(x => `<li>${esc(x)}</li>`).join(''); const last = G.log[G.log.length - 1]; if ($('sr').textContent !== last) $('sr').textContent = last; }
+  if ($('rules').open && about >= 0) { if (G) { const y = $('rules').scrollTop; drawInfo(); $('rules').scrollTop = y; } else $('rules').close(); }
   actOut();
   let w = problem || (!solo && status === 'off' ? 'This browser cannot join the live game. Open the link in an up-to-date Safari or Chrome. You can still practise alone.' : !solo && status === 'on' && downAt && Date.now() - downAt > 8000 ? 'Cannot reach the other players. Check your internet connection. Still trying…' : '');
   const back = solo && net.G && !net.G.over && net.seats.some(x => x && x.pid === pid) ? 'The live dinner has started. Tap “Back to the live table” to join it.' : '';
@@ -563,12 +583,8 @@ function render() {
 
 // On a phone, bring the table back into view when it is needed.
 function up() { const y = $('table').getBoundingClientRect().top; if (y < -30 && innerWidth < 900 && !$('rules').open) scrollTo({ top: scrollY + y - 8, behavior: calm.matches ? 'auto' : 'smooth' }); }
-function info(i) {
-  const s = S(), G = s.G, c = CHAR[s.chars[i]], q = G.p[i];
-  $('rules').innerHTML = `<div class="man" style="padding:0"><div class="top">${ART.face(s.chars[i])}<h2>${s.chars[i]}</h2></div></div><ul><li>Full at ${c.lo}–${c.hi}</li>${c.love.length ? `<li>Loves ${listing(c.love)}: +1 each, +3 at most</li>` : ''}${c.hate.length ? `<li>Hates ${listing(c.hate)}: −1 each</li>` : ''}<li>${esc(c.power)}</li><li>Own goal: ${esc(c.goal)}</li></ul><h3>Eaten</h3><p>${q.belly.length ? q.belly.map(d => esc(label(d))).join(', ') : 'Nothing yet'}</p><h3>In the bowl</h3><p>${q.bowl.length ? q.bowl.map(d => esc(label(d))).join(', ') : 'Nothing'}</p><p style="margin-top:16px">${btn({ u: 'close' }, 'Close')}</p>`;
-  $('rules').showModal(); $('rules').scrollTop = 0;
-}
 function rules() {
+  about = -1;
   $('rules').innerHTML = `<h2>How to play</h2><p style="margin-top:8px">Eat enough to be full, but not stuffed, while your family keeps feeding you.</p>
 <h3>Your turn</h3><ol><li><b>Eat</b> one food from your bowl.</li><li><b>Leave</b>, if your bowl is empty and you are inside your full range.</li><li><b>Turn and serve.</b> Turn the table one dish either way or not at all, then put one food from the dish in front of you in anyone's bowl. A bowl holds 3.</li><li><b>Talk.</b> Play or discard one action card, then draw back up to 3.</li></ol>
 <h3>The end</h3><p>Dinner ends when one person is left at the table, or when a round finishes with food in two dishes or fewer. Food still in your bowl counts as eaten.</p>
@@ -597,7 +613,7 @@ document.addEventListener('click', e => {
   }
   if (a.u === 'wait') { ui = {}; return render(); }
   if (a.u === 'char') { if (a.seat === me()) return send({ u: 'char', ch: a.ch }); if (isHost() && s.seats[a.seat] && s.seats[a.seat].bot && !s.G && recast(s, a.seat, a.ch)) commit(s); return; }
-  if (a.u === 'sit') { ui = {}; if (!myName()) { problem = 'Type your name first, then tap a seat.'; render(); $('name').focus(); return; } return send({ u: 'sit', seat: a.seat, name: myName() }); }
+  if (a.u === 'sit') { if ($('rules').open) $('rules').close(); ui = {}; if (!myName()) { problem = 'Type your name first, then tap a seat.'; render(); $('name').focus(); return; } return send({ u: 'sit', seat: a.seat, name: myName() }); }
   if (a.u === 'up') return send({ u: 'up' });
   if (a.u === 'move') return send({ u: 'move', tok: s.G.tok, a: a.a });
   if (a.u === 'learn') return learn();
@@ -616,6 +632,7 @@ document.addEventListener('click', e => {
   }
   if (a.u === 'bot') s.seats[a.seat] = botSeat();
   if (a.u === 'kick') s.seats[a.seat] = null;
+  if (a.u === 'auto' && $('rules').open) $('rules').close();
   if (a.u === 'auto' && s.seats[a.seat]) s.seats[a.seat].bot = true;
   if (a.u === 'start' && !s.G) {
     if (me() < 0) return;
