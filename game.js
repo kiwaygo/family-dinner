@@ -20,16 +20,50 @@
     Grandpa: { lo: 7, hi: 9, love: [], hate: [], power: 'You may play two action cards each turn.', goal: '+1 for every three action cards you played, +3 at most.' },
   };
   const CARD = {
-    more: { n: 'Have some more!', k: 4, d: "Take one food from the dish in front of any player at the table and put it in another player's bowl." },
-    no: { n: "I'm allergic!", k: 4, d: 'When someone else gives you food, send it back. You will be asked when it happens.' },
-    you: { n: 'You eat it', k: 3, d: "Move one food from your bowl to another player's bowl." },
-    wed: { n: 'So, when are you getting married?', k: 3, d: 'Choose a player. They are too embarrassed to turn the table or serve next turn.' },
-    spin: { n: 'Tantrum!', k: 2, d: 'Turn the table to any position you like.' },
-    phone: { n: 'On my phone', k: 2, d: 'Nobody can put food in your bowl until your next turn.' },
-    age: { n: 'When I was your age…', k: 2, d: 'Every other player at the table discards one card at random.' },
-    bill: { n: "I'll get the bill!", k: 2, d: 'Worth 2 points at the end, unless someone else takes the bill from you.' },
-    pack: { n: 'Pack it to go', k: 2, d: 'Remove one food from your bowl from the game.' },
+    more: { n: 'Extra helping', k: 4, d: "Take one food from the dish in front of any player at the table and put it in another player's bowl." },
+    no: { n: 'Send it back', k: 4, d: 'When someone else gives you food, send it back. You will be asked when it happens.' },
+    you: { n: 'Pass it on', k: 3, d: "Move one food from your bowl to another player's bowl." },
+    wed: { n: 'Awkward question', k: 3, d: 'Choose a player. Ask them something embarrassing. They are too flustered to turn the table or serve next turn.' },
+    spin: { n: 'Spin the table', k: 2, d: 'Turn the table to any position you like.' },
+    phone: { n: 'Guard my bowl', k: 2, d: 'Nobody can put food in your bowl until your next turn.' },
+    age: { n: 'Hush everyone', k: 2, d: 'Every other player at the table discards one card at random.' },
+    bill: { n: 'Grab the bill', k: 2, d: 'Worth 2 points at the end, unless someone else takes the bill from you.' },
+    pack: { n: 'Pack it up', k: 2, d: 'Remove one food from your bowl from the game.' },
   };
+  // What each character says for each action. The action is the same whoever plays it; only the words differ.
+  const LINE = {
+    Kid: {
+      more: 'Try this one! Try it!', no: "Eww! I don't like it!", you: "I don't want it. You eat it!", spin: 'WAAAH! I want THAT one!', phone: 'My bowl is closed!',
+      age: 'Everybody listen to my song!', bill: 'I have my red envelope money!', pack: "I'm saving this for later!",
+      wed: { Grandma: 'Grandma, how old are you?', Teenager: 'Who do you text all night?', Parent: 'Did you ever get a bad grade?', Auntie: "Auntie, why don't you have a husband?", Grandpa: 'Grandpa, why do you snore so loud?' },
+    },
+    Grandma: {
+      more: "You're too thin. Have some more!", no: 'Save it for the children.', you: 'I saved this one for you.', spin: 'Let me turn it. The best dish is over there.', phone: 'Let me finish this first.',
+      age: "Did you hear about the neighbor's son?", bill: "Put your wallet away. I'm paying.", pack: "Don't waste it. I brought a container.",
+      wed: { Kid: 'Why did your cousin get better grades?', Teenager: 'Are you seeing someone at school?', Parent: 'Is that how I taught you to raise a child?', Auntie: 'So, when are you getting married?', Grandpa: 'Did you tell them you got lost again?' },
+    },
+    Teenager: {
+      more: 'You want this? Here.', no: "That's not on my meal plan.", you: "I'm not eating that. You have it.", spin: 'Ugh. The good stuff is always far away.', phone: "I'm on my phone.",
+      age: 'Can everyone just stop talking?', bill: 'I got paid this week. My treat.', pack: 'Midnight snack.',
+      wed: { Kid: 'Should I tell them what you broke?', Grandma: 'Did you forward that fake news again?', Parent: "Didn't you fail math too?", Auntie: 'Are you still on that dating app?', Grandpa: 'Did you forget your password again?' },
+    },
+    Parent: {
+      more: 'One more bite, for me.', no: "I'm fine. You have it.", you: 'Here, have mine.', spin: "Let's turn it so everyone gets some.", phone: 'Sorry, work call.',
+      age: 'Phones down. This is family time.', bill: 'I already gave them my card.', pack: "That's tomorrow's lunch.",
+      wed: { Kid: 'Did you finish your homework?', Grandma: 'Did you skip your medicine again?', Teenager: 'What time did you get home last night?', Auntie: 'How is the new diet going?', Grandpa: 'Did the doctor say you could eat that?' },
+    },
+    Auntie: {
+      more: "Treat yourself. I'll just watch.", no: "I'm watching my calories.", you: "I can't finish this. Help me out.", spin: 'Sorry, just looking for something lighter.', phone: "I'm taking a break between bites.",
+      age: "I read an article about what you're all eating…", bill: 'I already paid on my way to the restroom.', pack: 'Half now, half tomorrow.',
+      wed: { Kid: 'Who do you love more, Mom or Dad?', Grandma: 'So, who is your favorite child?', Teenager: 'Which university are you applying to?', Parent: 'When are you having another baby?', Grandpa: 'Did you lose at mahjong again?' },
+    },
+    Grandpa: {
+      more: 'Eat up! You need your strength.', no: "My doctor won't allow it.", you: "My old teeth can't. You take it.", spin: 'Hold on to your chopsticks!', phone: "Shh. I'm resting my eyes.",
+      age: 'When I was your age…', bill: 'Nobody else pays while I am here!', pack: 'Box it up. We never waste food.',
+      wed: { Kid: 'Can you say your times tables?', Grandma: 'How much did you spend at the market?', Teenager: 'When will you get a haircut?', Parent: 'How much do you make now?', Auntie: "Have you called my friend's son yet?" },
+    },
+  };
+  const line = (who, c, to) => c === 'wed' ? LINE[who].wed[to] || '' : LINE[who][c];
   const N = 4, D = 8, LIMIT = 3;
   let rnd = Math.random;
   const mod = (a, n) => ((a % n) + n) % n;
@@ -186,14 +220,14 @@
         ev(G, { k: 'refuse', i: g.j, j: g.i, d: g.d, src: g.src });
         drop(r.hand, 'no'); G.disc.push('no'); r.hand.push(draw(G));
         if (g.src >= 0) G.left[g.src]++; else G.p[g.i].bowl.push(g.d);
-        say(G, `${G.ch[g.j]}: “I'm allergic!” The ${DISH[g.d].n} goes back.`);
+        say(G, `${G.ch[g.j]}: “${line(G.ch[g.j], 'no')}” (${CARD.no.n}) The ${DISH[g.d].n} goes back.`);
         carryOn(G, { ...g, next: g.next === 'played' ? 'played' : 'talk' }); break;
       }
       case 'play': {
         const c = a.c, T = a.to !== undefined ? G.ch[a.to] : '';
         drop(q.hand, c); q.talked++; ev(G, { k: 'card', i, c, j: a.to === undefined ? -1 : a.to, d: a.d === undefined ? -1 : a.d });
         if (c !== 'bill') G.disc.push(c);
-        say(G, `${me}: “${CARD[c].n}”`);
+        say(G, `${me}: “${line(me, c, T)}” (${CARD[c].n}${T ? ', ' + T : ''})`);
         if (c === 'more') { G.left[a.k]--; give(G, i, a.to, G.ring[a.k], a.k, 'played'); break; }
         if (c === 'you') { drop(q.bowl, a.d); give(G, i, a.to, a.d, -1, 'played'); break; }
         if (c === 'wed') { G.p[a.to].skip = true; say(G, `${T} turns red and will not serve next turn.`); }
@@ -274,6 +308,6 @@
     for (const a of A) { const v = rate(a); if (v > bv) { bv = v; best = a; } }
     return best;
   }
-  const api = { DISH, CHAR, CARD, N, D, LIMIT, start, legal, act, actor, score, bot, full, slot, mod, setRandom: f => { rnd = f; } };
+  const api = { DISH, CHAR, CARD, LINE, line, N, D, LIMIT, start, legal, act, actor, score, bot, full, slot, mod, setRandom: f => { rnd = f; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FDW = api;
 })(typeof window !== 'undefined' ? window : globalThis);

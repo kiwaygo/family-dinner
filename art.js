@@ -38,5 +38,18 @@
     Grandpa: ['#c9c2e6', body('#4a6b3c') + head('#eec29a', '#d8a67c') + `<path d="M27 50q-5-8 1-15M73 50q5-8-1-15" stroke="#eeeef0" stroke-width="7" stroke-linecap="round" fill="none"/>` + eyes() + `<path d="M34 47q7-5 12 0M54 47q7-5 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 62q-12-3-16 7q10 3 16-3q6 6 16 3q-4-10-16-7" fill="#fff"/><path d="M45 72q5 5 10 0" fill="#8b2a1c"/>`],
   };
   const face = n => `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${FACE[n][0]}"/>${FACE[n][1]}</svg>`;
-  root.ART = { dish, bowl, face };
+  // One picture and one colour per action, the same whoever plays it.
+  const ACT = {
+    more: ['#2c7a3f', '<path d="M3 12h18a9 8 0 0 1-18 0z" fill="#fff"/><path d="M12 1.5v8M8 5.5h8"/>'],
+    no: ['#b3201f', '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'],
+    you: ['#a84a00', '<path d="M3 12h16M13 5.5l6.5 6.5-6.5 6.5"/>'],
+    wed: ['#b0246e', '<path d="M8 8.5a4.2 4.2 0 1 1 6.2 3.7q-2.2 1.2-2.2 3.3"/><path d="M12 20.3v.2"/>'],
+    spin: ['#1c5fa8', '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M18.5 1.8v5h-5"/>'],
+    phone: ['#0b6f73', '<path d="M12 2.5l8 3v6q0 7-8 10.3q-8-3.3-8-10.300v-6z" fill="#fff"/>'],
+    age: ['#6a3fa0', '<path d="M3.5 9.500h4l6-5v15l-6-5h-4z" fill="#fff"/><path d="M17.5 8q3 4 0 8"/>'],
+    bill: ['#7d5a00', '<path d="M5 2.500h14v19l-2.8-2-2.1 2-2.1-2-2.1 2-2.1-2-2.8 2z"/><path d="M9 8h6M9 12.500h6"/>'],
+    pack: ['#6b4a35', '<path d="M4 9h16l-2 12h-12z" fill="#fff"/><path d="M8 9q0-6 4-6t4 6"/>'],
+  };
+  const act = c => `<svg class="ai" viewBox="0 0 24 24" aria-hidden="true" style="background:${ACT[c][0]}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(3.6 3.6) scale(.7)">${ACT[c][1]}</g></svg>`;
+  root.ART = { dish, bowl, face, act, tint: c => ACT[c][0] };
 })(window);

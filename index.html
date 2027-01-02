@@ -82,6 +82,7 @@ header .new{background:var(--gold);color:var(--ink)}
 .bowl{position:absolute;width:13.5%;translate:-50% -50%}
 .bowl svg{display:block;width:100%}
 .seat .mark{position:absolute;right:-4%;top:-4%;width:36%;height:36%;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;padding:3%}
+.seat .guard{padding:2%;display:grid}.seat .guard .ai{width:100%;height:100%;border-radius:50%}
 .seat .mark.two{right:auto;left:-4%}
 .seat .blush{position:absolute;left:11%;top:11%;width:78%;aspect-ratio:1;border-radius:50%;background:#e0112b66}
 .seat.chomp .face{animation:chomp .28s ease 3}
@@ -90,6 +91,12 @@ header .new{background:var(--gold);color:var(--ink)}
 .say{position:absolute;max-width:38%;width:max-content;background:#fff;border-radius:14px;padding:7px 10px;font-size:max(13px,2.7cqw);line-height:1.22;font-weight:800;box-shadow:0 2px 0 #5c070d55,0 3px 12px #3b050866;opacity:0;scale:.6;transition:opacity .18s,scale .18s;overflow-wrap:break-word}
 .say.up{opacity:1;scale:1}
 .say b{font:400 1.14em/1.05 'Lilita One',system-ui;color:var(--red)}
+.ai{width:1.5em;height:1.5em;border-radius:.4em;flex:none;vertical-align:middle}
+.an{display:flex;align-items:center;gap:.35em;font-size:max(11px,.8em);line-height:1.1;margin-bottom:4px;font-weight:800}
+h2.an{margin:0}section h2.an{font-size:22px}
+.quote{font-style:italic;font-weight:700}
+.acts li{list-style:none;margin:0 0 12px}.acts{padding:0!important}.acts .an{font-size:16px;margin-bottom:3px}
+.acts dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}.acts dt{font-weight:800}.acts dd{margin:0}.acts summary{cursor:pointer;font-weight:800;padding:6px 0}
 .say::after{content:'';position:absolute;border:9px solid transparent}
 .s0{left:0;bottom:0;transform-origin:100% 75%}.s0::after{left:calc(100% - 3px);bottom:16px;border-left-color:#fff}
 .s1{left:0;bottom:62%;transform-origin:25% 100%}.s1::after{top:calc(100% - 3px);left:20px;border-top-color:#fff}
@@ -117,7 +124,7 @@ section h2{font-size:22px}
 .reach small{display:block;font-size:13px;font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .card{background:#fff;border-radius:12px;padding:10px;font-size:13px;line-height:1.3;box-shadow:inset 0 0 0 2px #e3c9ab;display:flex;flex-direction:column;gap:6px;align-items:start;justify-content:start}
-.card strong{font:400 16px/1.1 'Lilita One',system-ui;color:var(--red)}
+.card strong{font:400 16px/1.1 'Lilita One',system-ui;margin:0}.card .quote{font-size:12.5px;line-height:1.2}
 .card.on{background:#ffe9a8;color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold)}
 .man{background:var(--cloth);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start}
 .man .top{display:flex;gap:10px;align-items:center}
@@ -144,8 +151,8 @@ dialog h3{font-size:19px;margin-top:12px}
 @media(max-width:600px){header h1{flex-basis:100%}
 .game header{padding:8px 12px;gap:8px;flex-wrap:nowrap}.game header h1{flex:1 1 0;font-size:20px;line-height:1}.game header button{flex:none;padding:6px 11px;font-size:14px}
 .game.solo header h1{position:absolute;width:1px;height:1px;overflow:hidden}
-.game main{gap:12px;padding-inline:12px}.game #right,.game #left{gap:12px}.game section{padding:12px 14px}.game section h2{font-size:19px}.game #coach p{font-size:16px;line-height:1.35}.game #askBody{gap:8px!important}
-.game .card{min-height:56px;padding:8px}.game .card span{display:none}.game .card strong{font-size:15px}.game #hand h2{font-size:15px}.game .cards{margin-top:6px!important}}
+.game main{gap:12px;padding-inline:12px}.game #right,.game #left{gap:12px}.game section{padding:12px 14px}.game section h2,.game section h2.an{font-size:19px}.game #coach p{font-size:16px;line-height:1.35}.game #askBody{gap:8px!important}
+.game .card{min-height:56px;padding:8px}.game .card span{display:none}.game .card{padding:7px}.game .card strong{font-size:13.5px;gap:4px}.game .card .ai{width:18px;height:18px}.game .card .quote{font-size:12px}.game .cards:has(.on) .quote{display:none}.game #ask .row button{padding:7px 10px;font-size:14px;min-height:44px}.game #ask p{font-size:15px;line-height:1.3}.game #hand h2{font-size:15px}.game .cards{margin-top:6px!important}}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#left{position:sticky;top:12px}#table{width:min(100%,82dvh,560px)}}
 #left,#right{display:grid;gap:16px}
 @media(prefers-reduced-motion:reduce){#turn,.dish,.say{transition:none}.seat.chomp .face,.dish.go>svg,.aimm .seat.go .fb{animation:none}}
@@ -167,11 +174,11 @@ dialog h3{font-size:19px;margin-top:12px}
   </div>
 </main>
 <dialog id="rules"></dialog>
-<script src="mqtt.min.js?v=5"></script>
-<script src="net.js?v=5"></script>
-<script src="game.js?v=5"></script>
-<script src="art.js?v=5"></script>
-<script src="tutorial.js?v=5"></script>
+<script src="mqtt.min.js?v=6"></script>
+<script src="net.js?v=6"></script>
+<script src="game.js?v=6"></script>
+<script src="art.js?v=6"></script>
+<script src="tutorial.js?v=6"></script>
 <script>
 {
 const $ = id => document.getElementById(id), F = window.FDW, { DISH, CHAR, CARD } = F;
@@ -318,24 +325,27 @@ const pic = d => ART.dish(d, 1);
 /* ---------- acting it out at the table ---------- */
 const SEAT = [[50, 92], [10, 50], [50, 7], [90, 50]], BOWL = [[73, 80], [21, 74], [27, 20], [79, 26]];   // by place, in % of the table: me, left, top, right
 const MARK = {
-  phone: '<svg class="mark" viewBox="0 0 24 24" role="img" aria-label="On the phone"><rect x="7" y="2" width="10" height="20" rx="2.5" fill="#2a1712"/><rect x="8.6" y="5" width="6.8" height="12.5" fill="#8fd3e8"/></svg>',
+  phone: `<i class="mark guard" role="img" aria-label="Guarding the bowl">${ART.act('phone')}</i>`,
   bill: '<svg class="mark two" viewBox="0 0 24 24" role="img" aria-label="Has the bill"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z" fill="#ffe9a8" stroke="#a3161c"/><path d="M8 7h8M8 11h8M8 15h5" stroke="#a3161c" stroke-width="1.6"/></svg>',
 };
 const TALK = {
-  Kid: { take: 'I want {d}!', give: '{j}, you have my {d}.', stay: 'Five more minutes!' },
-  Grandma: { take: 'A little {d} for me.', give: 'Eat, {j}, eat! Have some {d}.', stay: 'No rush, no rush.' },
-  Teenager: { take: '{d}. Mine.', give: '{j}. {d}. Whatever.', stay: 'Still hungry.' },
-  Parent: { take: 'Finally, some {d}.', give: '{j}, finish this {d}.', stay: 'I am not done yet.' },
-  Auntie: { take: 'Just a tiny bit of {d}.', give: '{j}, this {d} is good for you.', stay: 'I will just sit here.' },
-  Grandpa: { take: 'Ah, {d}. That reminds me…', give: '{j}, try the {d}. In my day…', stay: 'I have one more story.' },
+  Kid: { take: 'I want {d}!', give: '{j}, you have my {d}.', stay: 'Five more minutes!', love: 'Yum, {d}!', hate: 'Yuck, {d}…', eat: 'Nom nom, {d}.', skip: 'Um… can I be excused?', leave: "I'm done! Can I go play?" },
+  Grandma: { take: 'A little {d} for me.', give: 'Eat, {j}, eat! Have some {d}.', stay: 'No rush, no rush.', eat: 'Mmm, {d}. I make it better.', skip: 'What? I did not hear you.', leave: '大家慢慢吃! I am full.' },
+  Teenager: { take: '{d}. Mine.', give: '{j}. {d}. Whatever.', stay: 'Still hungry.', love: '{d}. Gains.', eat: '{d}. Fine.', skip: 'Oh my god. Stop.', leave: "I'm done. Later." },
+  Parent: { take: 'Finally, some {d}.', give: '{j}, finish this {d}.', stay: 'I am not done yet.', love: 'See? {d} is delicious!', eat: 'Mmm, {d}. Still warm!', skip: 'Not at the dinner table, please.', leave: '大家慢慢吃! I need some air.' },
+  Auntie: { take: 'Just a tiny bit of {d}.', give: '{j}, this {d} is good for you.', stay: 'I will just sit here.', love: '{d}. So fresh!', hate: '{d}… so much sugar.', eat: '{d}. Just one bite.', push: 'I am eating, I am eating.', skip: 'Let’s change the subject…', leave: '大家慢慢吃! I have yoga.' },
+  Grandpa: { take: 'Ah, {d}. That reminds me…', give: '{j}, try the {d}. In my day…', stay: 'I have one more story.', eat: 'Mmm, {d}. Like the old days.', skip: 'Eh? My hearing aid is off.', leave: '大家慢慢吃! Time for my walk.' },
 };
+// An action looks the same whoever plays it: same picture, colour and name. The words under it belong to the character.
+const tag = (c, more) => `<span class="an" style="color:${ART.tint(c)}">${ART.act(c)}<span>${esc(CARD[c].n)}${more ? ' · ' + esc(more) : ''}</span></span>`;
+const own = (ch, c) => c === 'wed' ? 'A different question for each person' : `“${F.line(ch, c)}”`;
 function words(G, e) {
-  const me = G.ch[e.i], dish = e.d >= 0 ? DISH[e.d].n.toLowerCase() : '', c = CHAR[me], fill = t => { t = esc(t.replace('{d}', dish).replace('{j}', G.ch[e.j] || '')); return t.replace(/(^|[.!?] )([a-z])/g, x => x.toUpperCase()); };
-  if (e.k === 'eat') return fill(c.hate.includes(DISH[e.d].t) ? 'Bleh, {d}…' : c.love.includes(DISH[e.d].t) ? 'Yum, {d}!' : 'Mmm, {d}.');
-  if (e.k === 'give') return fill(TALK[me][e.i === e.j ? 'take' : 'give']);
-  if (e.k === 'refuse') return `<b>${esc(CARD.no.n)}</b>`;
-  if (e.k === 'card') return `<b>${esc((e.c === 'wed' ? G.ch[e.j] + ', ' + CARD.wed.n[0].toLowerCase() + CARD.wed.n.slice(1) : CARD[e.c].n))}</b>`;
-  return { leave: '<b>大家慢慢吃!</b><br>I am off.', stay: TALK[me].stay, push: 'I am eating, I am eating.', none: 'Nothing left here?', skip: 'Let’s change the subject…' }[e.k] || '';
+  const me = G.ch[e.i], T = TALK[me], dish = e.d >= 0 ? DISH[e.d].n.toLowerCase() : '', c = CHAR[me], fill = t => { t = esc(t.replace('{d}', dish).replace('{j}', G.ch[e.j] || '')); return t.replace(/(^|[.!?] )([a-z])/g, x => x.toUpperCase()); };
+  if (e.k === 'eat') return fill(c.hate.includes(DISH[e.d].t) && T.hate || c.love.includes(DISH[e.d].t) && T.love || T.eat);
+  if (e.k === 'give') return fill(T[e.i === e.j ? 'take' : 'give']);
+  if (e.k === 'refuse') return tag('no') + esc(F.line(me, 'no'));
+  if (e.k === 'card') return tag(e.c, e.c === 'wed' ? G.ch[e.j] : '') + esc(F.line(me, e.c, G.ch[e.j]));
+  return e.k === 'none' ? 'Nothing left here?' : esc(T[e.k] || '');
 }
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 let seen = { id: null, n: 0 }, lines = [[], [], [], []], showing = [0, 0, 0, 0], jobs = [];
@@ -427,7 +437,7 @@ function drawTable() {
 let about = -1;
 function drawInfo() {
   const s = S(), G = s.G, i = about, x = s.seats[i], ch = s.chars[i], c = CHAR[ch], q = G.p[i], m = me(), on = online(x), ate = F.full(q.belly), more = F.full(q.bowl);
-  const tags = [q.gone && 'left the table', q.phone && 'on the phone', q.skip && 'embarrassed', G.bill === i && 'has the bill', !on && 'offline'].filter(Boolean).join(', ');
+  const tags = [q.gone && 'left the table', q.phone && 'guarding the bowl', q.skip && 'embarrassed', G.bill === i && 'has the bill', !on && 'offline'].filter(Boolean).join(', ');
   const foods = L => L.length ? `<div class="row foods">${L.map(d => `<span>${pic(d)}${esc(label(d))}</span>`).join('')}</div>` : '<p>Nothing</p>';
   let b = '';
   if (!G.over && !q.gone) {
@@ -521,14 +531,14 @@ function drawAsk() {
     }).join('') + '</div>' + (turnOnly ? btn(mv({ t: 'turn', s: ui.s }), ui.s ? 'Turn it like this' : 'Leave it as it is') : '');
   }
   if (G.step === 'second') { const d = G.ring[F.slot(G, m)]; h = `<h2>A second helping of ${esc(DISH[d].n)}?</h2><div class="row">${btn(mv(L[0]), pic(d) + 'Yes, more')}${btn(mv(L[1]), 'No, thanks', 'quiet')}</div>`; }
-  if (G.step === 'react') { const g = G.pend; h = `<h2>${cn(g.i)} gives you ${esc(DISH[g.d].n)}</h2><p>${DISH[g.d].t}, fullness ${DISH[g.d].f}. You ate ${F.full(G.p[m].belly)} and have ${F.full(G.p[m].bowl)} in your bowl. You are full at ${c.lo}–${c.hi}.</p><div class="row">${btn(mv(L[0]), pic(g.d) + 'Accept it')}${btn(mv(L[1]), "Play “I'm allergic!”", 'quiet')}</div>`; }
+  if (G.step === 'react') { const g = G.pend; h = `<h2>${cn(g.i)} gives you ${esc(DISH[g.d].n)}</h2><p>${DISH[g.d].t}, fullness ${DISH[g.d].f}. You ate ${F.full(G.p[m].belly)} and have ${F.full(G.p[m].bowl)} in your bowl. You are full at ${c.lo}–${c.hi}.</p><div class="row">${btn(mv(L[0]), pic(g.d) + 'Accept it')}${btn(mv(L[1]), ART.act('no') + esc(CARD.no.n), 'quiet')}</div>`; }
   if (G.step === 'talk') {
     const P = L.filter(a => a.t === 'play' && a.c === ui.c), has = ui.c && G.p[m].hand.includes(ui.c);
     const tap = t => `<p><strong>${t}</strong></p>`, drop = L.some(a => a.t === 'discard') ? btn(mv({ t: 'discard', c: ui.c }), 'Discard it', 'quiet') : '';
     if (!has) h = `<h2>${L.some(a => a.t === 'done') ? 'Play one more card?' : 'Your turn: tap an action card'}</h2>`;
     else {
       let acts = '';
-      h = `<h2>${esc(CARD[ui.c].n)}</h2><p>${esc(CARD[ui.c].d)}</p>`;
+      h = `<h2 class="an">${ART.act(ui.c)}<span>${esc(CARD[ui.c].n)}</span></h2><p>${esc(CARD[ui.c].d)}</p>`;
       if (!P.length) h += `<p class="note">You can't play this card right now.</p>`;
       else if (ui.c === 'more') {
         const ks = [...new Set(P.map(a => a.k))];
@@ -564,7 +574,7 @@ function render() {
   $('hand').hidden = !showHand;
   if (showHand) {
     const live = G.step === 'talk' && G.turn === m && !s.seats[m].bot && !waiting;
-    $('hand').innerHTML = `<h2>Your action cards</h2><div class="cards" style="margin-top:10px">` + G.p[m].hand.map(c => `<button class="card ${live && ui.c === c ? 'on' : ''}" ${live && (!tut() || (tut().me && F.legal(G).some(a => a.c === c && tut().me(a, G)))) ? '' : 'disabled style="opacity:1"'} data-a="${esc(JSON.stringify({ u: 'pick', c }))}"><strong>${esc(CARD[c].n)}</strong><span>${esc(CARD[c].d)}</span></button>`).join('') + '</div>';
+    $('hand').innerHTML = `<h2>Your action cards</h2><div class="cards" style="margin-top:10px">` + G.p[m].hand.map(c => `<button class="card ${live && ui.c === c ? 'on' : ''}" ${live && (!tut() || (tut().me && F.legal(G).some(a => a.c === c && tut().me(a, G)))) ? '' : 'disabled style="opacity:1"'} data-a="${esc(JSON.stringify({ u: 'pick', c }))}"><strong class="an" style="color:${ART.tint(c)}">${ART.act(c)}${esc(CARD[c].n)}</strong><em class="quote">${esc(own(G.ch[m], c))}</em><span>${esc(CARD[c].d)}</span></button>`).join('') + '</div>';
   }
   $('log').hidden = !G;
   if (G) { $('log').lastElementChild.innerHTML = G.log.slice().reverse().map(x => `<li>${esc(x)}</li>`).join(''); const last = G.log[G.log.length - 1]; if ($('sr').textContent !== last) $('sr').textContent = last; }
@@ -590,7 +600,7 @@ function rules() {
 <h3>The end</h3><p>Dinner ends when one person is left at the table, or when a round finishes with food in two dishes or fewer. Food still in your bowl counts as eaten.</p>
 <h3>Scoring</h3><ul><li>Inside your full range: +5</li><li>Hungry or stuffed: −1 for each point outside it, −5 at most</li><li>Food you love: +1 each, +3 at most</li><li>Food you hate: −1 each</li><li>Left before the end: +1</li><li>Holding the bill: +2</li><li>Your character's own goal</li></ul>
 <h3>Characters</h3><ul>${Object.entries(CHAR).map(([n, c]) => `<li><b>${n}</b>, full at ${c.lo}–${c.hi}.${c.love.length ? ' Loves ' + listing(c.love) + '.' : ''}${c.hate.length ? ' Hates ' + listing(c.hate) + '.' : ''} ${esc(c.power)} Goal: ${esc(c.goal)}</li>`).join('')}</ul>
-<h3>Action cards</h3><ul>${Object.values(CARD).map(c => `<li><b>${esc(c.n)}</b> (${c.k}) ${esc(c.d)}</li>`).join('')}</ul>${btn({ u: 'close' }, 'Close')}`;
+<h3>Action cards</h3><p>An action does the same thing whoever plays it. Only the words change. The number is how many are in the deck.</p><ul class="acts">${Object.keys(CARD).map(c => `<li>${tag(c, CARD[c].k)}${esc(CARD[c].d)}<details><summary>What each person says</summary><dl>${Object.keys(CHAR).map(n => `<dt>${n}</dt><dd>${c === 'wed' ? Object.entries(F.LINE[n].wed).map(([t, q]) => `To ${t}: “${esc(q)}”`).join('<br>') : `“${esc(F.line(n, c))}”`}</dd>`).join('')}</dl></details></li>`).join('')}</ul>${btn({ u: 'close' }, 'Close')}`;
   $('rules').showModal(); $('rules').scrollTop = 0;
 }
 
